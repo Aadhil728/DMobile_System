@@ -42,7 +42,7 @@ export default function SearchableSelect({
     if (!open) return;
     setQuery('');
     setActiveIndex(Math.max(0, normalized.findIndex(option => String(option.value) === String(value))));
-    window.requestAnimationFrame(() => searchRef.current?.focus());
+    if (!window.matchMedia?.('(pointer: coarse)').matches) window.requestAnimationFrame(() => searchRef.current?.focus());
   }, [open]);
 
   const choose = option => {
@@ -67,7 +67,7 @@ export default function SearchableSelect({
 
   const triggerTone = compact ? 'h-8 border-transparent bg-transparent px-[7px]' : tone === 'white' ? 'h-[34px] border-line bg-white px-2.5 hover:border-[#aaa6a4]' : 'h-[34px] border-line bg-white px-2.5 hover:border-[#aaa6a4] hover:bg-white';
   return <div ref={rootRef} className={cx('relative w-full font-normal text-ink', disabled && 'pointer-events-none opacity-55', className)} onKeyDown={keyDown}>
-    <button type="button" className={cx('flex w-full items-center justify-between gap-3 rounded-lg border text-left text-[12px] text-ink transition', triggerTone, open && '!border-gold !bg-white')} onClick={() => !disabled && setOpen(current => !current)} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} aria-required={required} disabled={disabled}>
+    <button type="button" className={cx('flex w-full items-center justify-between gap-3 rounded-lg border text-left text-[12px] text-ink transition [@media(pointer:coarse)]:text-[16px]', triggerTone, open && '!border-gold !bg-white')} onClick={() => !disabled && setOpen(current => !current)} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} aria-required={required} disabled={disabled}>
       <span className={cx('truncate', !selected && 'text-[#858181]')}>{selected?.label || placeholder}</span>
       <CaretDown weight="bold" className={cx('size-3.5 shrink-0 transition-transform duration-150', open && 'rotate-180')} />
     </button>
@@ -81,7 +81,7 @@ export default function SearchableSelect({
         {filtered.length ? filtered.map((option, index) => {
           const isSelected = String(option.value) === String(value);
           return <button type="button" role="option" aria-selected={isSelected} disabled={option.disabled} key={`${option.value}-${index}`}
-            className={cx('flex min-h-[34px] w-full items-center justify-between gap-2.5 rounded-md px-[9px] py-[7px] text-left text-[11.5px] disabled:cursor-not-allowed disabled:opacity-40', isSelected ? 'bg-gold-soft font-normal text-ink' : 'font-normal text-[#333]', index === activeIndex && !isSelected && 'bg-[#f5f1ee]')}
+            className={cx('flex min-h-[34px] w-full items-center justify-between gap-2.5 rounded-md px-[9px] py-[7px] text-left text-[11.5px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:text-[16px] disabled:cursor-not-allowed disabled:opacity-40', isSelected ? 'bg-gold-soft font-normal text-ink' : 'font-normal text-[#333]', index === activeIndex && !isSelected && 'bg-[#f5f1ee]')}
             onMouseEnter={() => setActiveIndex(index)} onClick={() => choose(option)}>
             <span>{option.label}</span>{isSelected && <Check weight="bold" className="size-3.5 shrink-0 text-gold" />}
           </button>;

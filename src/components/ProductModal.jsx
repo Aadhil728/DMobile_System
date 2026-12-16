@@ -24,9 +24,10 @@ let counter = 0;
 const newKey = () => `v${Date.now()}-${counter++}`;
 const blankVariant = () => ({ key: newKey(), options: {}, code: '', cost: '', price: '', stock: 1, imeis: [], imageUrl: '' });
 const IMEI_RE = /^[A-Za-z0-9-]{6,30}$/;
-const emptyProduct = () => ({ name: '', detail: '', condition: '', category: '', brand: '', imeiTracked: false, publish: true, imageUrl: '', optionNames: ['Storage', 'Colour'], variants: [blankVariant()] });
+const emptyProduct = () => ({ name: '', detail: '', condition: '', category: '', brand: '', imeiTracked: false, publish: true, imageUrl: '', hasVariants: false, optionNames: [], variants: [blankVariant()] });
 const fromProduct = product => ({
   ...emptyProduct(), ...product,
+  hasVariants: (product.optionNames?.length || 0) > 0 || (product.variants?.length || 0) > 1,
   optionNames: [...(product.optionNames || [])],
   variants: (product.variants?.length ? product.variants : [blankVariant()]).map(variant => ({ ...variant, stock: variant.onHand ?? variant.stock, key: variant.id || newKey(), options: { ...(variant.options || {}) }, imeis: [...(variant.imeis || [])] })),
 });
@@ -53,6 +54,8 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
   const setVariant = (key, patch) => setData(current => ({ ...current, variants: current.variants.map(variant => variant.key === key ? { ...variant, ...patch } : variant) }));
   const setOption = (key, name, value) => setData(current => ({ ...current, variants: current.variants.map(variant => variant.key === key ? { ...variant, options: { ...variant.options, [name]: value } } : variant) }));
 
+  // Variants off = one simple sellable item. On = options (Storage, Colour...) with one row per combination.
+  const toggleVariants = on => { change('hasVariants', on); applyPreset(on ? PRESETS[0].names : []); };
   const applyPreset = names => setData(current => ({
     ...current,
     optionNames: names,
@@ -152,7 +155,7 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
     : '';
   const complete = !problem;
 
-  const payload = () => ({ ...data, optionNames: data.optionNames.map(name => name.trim()) });
+  const payload = () => { const { hasVariants, ...rest } = data; return { ...rest, optionNames: hasVariants ? data.optionNames.map(name => name.trim()) : [], variants: hasVariants ? data.variants : data.variants.slice(0, 1) }; };
   const submit = async event => { event.preventDefault(); if (!complete || saving) return; setSaving(true); await onSave(payload(), false); setSaving(false); };
   const saveNext = async () => {
     if (!complete || saving) return;
@@ -172,15 +175,15 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
     <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
     <i aria-hidden="true" className="relative h-[22px] w-[38px] shrink-0 rounded-full bg-[#cfcbc9] transition-colors after:absolute after:left-[3px] after:top-[3px] after:size-4 after:rounded-full after:bg-white after:shadow-[0_1px_2px_rgba(0,0,0,.25)] after:transition-transform after:duration-200 after:content-[''] peer-checked:bg-[#1f9d55] peer-checked:after:translate-x-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold" />
   </label>;
-  const Verified = ({ on, off }) => <b className={chipTone(on)}>{on ? 'QR auto-filled' : off}</b>;
+  const Verified = ({ on, off }) => <b className={chipTone(on)}>{on ? 'Scanned' : off}</b>;
 
   return <Backdrop className="!p-[18px] max-[850px]:!p-2.5">
     <Dialog as="form" onSubmit={submit} className="flex max-h-[calc(100dvh-36px)] w-[min(1080px,100%)] flex-col overflow-hidden bg-paper max-[850px]:max-h-[calc(100dvh-20px)]">
       <header className="z-[4] flex shrink-0 items-center justify-between gap-5 border-b border-ink/[.07] bg-paper/80 px-5 py-4 backdrop-blur-[18px] backdrop-saturate-[1.8] max-[520px]:p-3">
         <div>
           <p className={eyebrow}>{editing ? 'Catalogue update' : 'Catalogue intake'}</p>
-          <h2 className="my-[3px] text-[17px] font-bold">{editing ? 'Edit product' : 'Product upload & QR scanner'}</h2>
-          <p className="text-[12px] text-muted">{editing ? 'Update details, variants, pricing and stock for this catalogue item.' : 'Scan a box QR or IMEI barcode, add product media and variants, and publish to the POS catalogue.'}</p>
+          <h2 className="my-[3px] text-[17px] font-bold">{editing ? 'Edit product' : 'Add product'}</h2>
+          <p className="text-[12px] text-muted">{editing ? 'Update details, pricing and stock for this item.' : 'Scan the box barcode, then fill in the details.'}</p>
         </div>
         <button type="button" className={iconBtn} onClick={onClose} aria-label="Close"><X /></button>
       </header>
@@ -189,8 +192,8 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
         <div className="flex flex-col gap-3">
           <section className={sectionCard}>
             <div className="mb-3 flex items-center justify-between gap-2.5">
-              <span className="flex items-center gap-[7px] text-[12px] font-bold"><Barcode size={18} className="text-gold" /> QR & IMEI scanner</span>
-              <Verified on={scanned} off="Scanner ready" />
+              <span className="flex items-center gap-[7px] text-[12px] font-bold"><Barcode size={18} className="text-gold" /> Barcode & IMEI scanner</span>
+              <Verified on={scanned} off="Ready" />
             </div>
             {cameraOn
               ? <CameraView onScan={applyScan} className={cx('h-[218px] w-full border', scanned ? 'border-gold' : 'border-[#45474a]')} />
@@ -209,20 +212,19 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
               </div>
             </label>
           </section>
-          <section className={sectionCard}>
+          {recentScans.length > 0 && <section className={sectionCard}>
             <h3 className="mb-[9px] text-[10px] font-bold uppercase tracking-[.06em] text-muted">Scanned this session</h3>
-            {recentScans.length === 0 && <p className="text-[11.5px] text-muted">Codes you scan appear here.</p>}
             {recentScans.map(item => <div key={item.code} className="mt-1.5 flex items-center justify-between gap-2 rounded-[7px] border border-line bg-soft p-2">
               <span className="flex min-w-0 flex-col"><b className="truncate text-[11.5px]">{item.code}</b><small className="truncate text-[10px] font-medium text-muted">{item.message}</small></span>
               <i className={cx('shrink-0 rounded-full px-2 py-[3px] text-[9.5px] font-bold not-italic', item.ok ? 'bg-[#c5ffc8]/50 text-[#004418]' : 'bg-[#ffdcc3]/60 text-[#633000]')}>{item.ok ? 'ADDED' : 'REFUSED'}</i>
             </div>)}
-          </section>
+          </section>}
         </div>
 
         <section className={cx(sectionCard, '!p-4')}>
           <div className="mb-3 flex items-center justify-between gap-2.5 border-b border-line pb-[11px]">
-            <span><h3 className="mb-[3px] text-[14px] font-bold">Product details & media</h3><p className="text-[11px] text-muted">Shared details, then one row per colour / storage combination</p></span>
-            <Verified on={scanned} off="Manual / ready" />
+            <span><h3 className="mb-[3px] text-[14px] font-bold">Product details & media</h3><p className="text-[11px] text-muted">Name, photo, price and stock</p></span>
+            <Verified on={scanned} off="Manual" />
           </div>
           <ImageDropzone value={data.imageUrl} onChange={url => change('imageUrl', url)} label="Main product photo" />
           <div className="mt-3 grid grid-cols-2 items-start gap-2.5 max-[520px]:grid-cols-1">
@@ -236,8 +238,9 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
           <Switch className="mt-3.5" checked={data.imeiTracked} onChange={event => change('imeiTracked', event.target.checked)} title="Track each phone by IMEI" text="Every unit has its own IMEI / serial number. Stock is the number of IMEIs, and the POS asks which unit is being sold." />
           {data.imeiTracked && editing && !initialData?.imeiTracked && totalStock > 0 && <p className="mt-2 rounded-lg border border-[#ffdcc3] bg-[#fff4ec] px-3 py-2 text-[11.5px] text-[#633000]">This product is currently counted as {initialData.stock} units. After you turn tracking on, add the IMEI of every phone you have - the stock count will become the number of IMEIs.</p>}
           <div className="mt-3.5 flex flex-col gap-2.5 border-t border-line pt-3.5">
-            <div><h4 className="text-[14px] font-bold">Variants</h4><p className="mt-0.5 text-[11px] text-muted">{data.variants.length} {data.variants.length === 1 ? 'variant' : 'variants'} · {totalStock} units in total{data.imeiTracked ? ' · scanner adds IMEIs to the highlighted variant' : ''}</p></div>
-            <div className="flex flex-col gap-2.5 rounded-[10px] border border-line bg-soft p-3">
+            <Switch checked={data.hasVariants} onChange={event => toggleVariants(event.target.checked)} title="This product has variants" text="Turn on if it comes in different colours, storage sizes or models. Each combination gets its own price, barcode and stock." />
+            <p className="text-[11px] text-muted">{data.hasVariants ? `${data.variants.length} ${data.variants.length === 1 ? 'variant' : 'variants'} · ` : ''}{totalStock} {totalStock === 1 ? 'unit' : 'units'} in total{data.imeiTracked ? ' · scanner adds IMEIs to the highlighted item' : ''}</p>
+            {data.hasVariants && <div className="flex flex-col gap-2.5 rounded-[10px] border border-line bg-soft p-3">
               <span className="text-[11px] font-normal">Options</span>
               <div className="flex flex-wrap gap-1.5">{PRESETS.map(preset => <button type="button" key={preset.label} onClick={() => applyPreset(preset.names)}
                 className={cx('rounded-full border px-[11px] py-[5px] text-[11px] font-medium transition active:scale-[.97]', preset.names.join() === data.optionNames.join() ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-[#8b8887] hover:bg-soft')}>{preset.label}</button>)}</div>
@@ -248,15 +251,15 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
                 </span>)}
                 {data.optionNames.length < 3 && <button type="button" className={dashedBtn} onClick={addOption}><Plus weight="bold" /> Add option</button>}
               </div>
-            </div>
+            </div>}
 
             <div className="flex flex-col gap-2">
-              {data.variants.map((variant, index) => <div key={variant.key} onFocusCapture={() => setActiveKey(variant.key)} className={cx('grid grid-cols-[64px_minmax(0,1fr)_auto] gap-3 rounded-[10px] border bg-white p-3 shadow-[0_1px_0_rgba(17,19,21,.03)] transition focus-within:border-[#c9a24a]', data.imeiTracked && (activeKey ?? data.variants[0].key) === variant.key ? 'border-[#c9a24a]' : 'border-line')}>
-                <label className="group relative grid size-16 cursor-pointer place-items-center overflow-hidden rounded-[9px] border border-dashed border-[#b9b5b3] bg-soft text-[#9a9795]" title="Upload a photo for this variant">
+              {data.variants.map((variant, index) => <div key={variant.key} onFocusCapture={() => setActiveKey(variant.key)} className={cx('grid gap-3 rounded-[10px]', data.hasVariants ? 'relative grid-cols-[64px_minmax(0,1fr)_auto] max-[520px]:grid-cols-1' : 'grid-cols-1', ' border bg-white p-3 shadow-[0_1px_0_rgba(17,19,21,.03)] transition focus-within:border-[#c9a24a]', data.imeiTracked && (activeKey ?? data.variants[0].key) === variant.key ? 'border-[#c9a24a]' : 'border-line')}>
+                {data.hasVariants && <label className="group relative grid size-16 cursor-pointer place-items-center overflow-hidden rounded-[9px] border border-dashed border-[#b9b5b3] bg-soft text-[#9a9795] max-[520px]:size-12" title="Upload a photo for this variant">
                   {variant.imageUrl ? <img className="size-full object-cover" src={variant.imageUrl} alt="" /> : <ImageSquare size={22} />}
                   <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => { pickVariantImage(variant.key, event.target.files?.[0]); event.target.value = ''; }} />
                   <span className="absolute inset-0 hidden place-items-center bg-ink/55 text-white group-hover:grid"><UploadSimple /></span>
-                </label>
+                </label>}
                 <div className="flex min-w-0 flex-col gap-2.5">
                   {data.optionNames.length > 0 && <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${data.optionNames.length}, minmax(0, 1fr))` }}>
                     {data.optionNames.map(name => <label key={name} className="flex min-w-0 flex-col gap-[5px] text-[11px] font-medium text-[#5f5b59]">{name || 'Option'}<SearchableSelect allowCustom tone="white" value={variant.options[name] || ''} onChange={(event, value) => setOption(variant.key, name, value)} options={suggestionsFor(name)} placeholder={SUGGESTIONS[name]?.[0] ? `e.g. ${SUGGESTIONS[name][0]}` : 'Select or type'} searchPlaceholder={`Search or type a ${(name || 'value').toLowerCase()}...`} ariaLabel={name} /></label>)}
@@ -281,10 +284,10 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
                       placeholder="Type, paste a list, or scan IMEIs - press Enter" aria-label={`Add IMEIs to variant ${index + 1}`} />
                   </div>}
                 </div>
-                <div className="flex flex-col gap-1">
+                {data.hasVariants && <div className="flex flex-col gap-1 max-[520px]:absolute max-[520px]:right-3 max-[520px]:top-3 max-[520px]:flex-row">
                   <button type="button" className={miniBtn} onClick={() => duplicateVariant(variant)} aria-label={`Duplicate variant ${index + 1}`} title="Duplicate (copies price, clears barcode)" disabled={!data.optionNames.length}><Copy /></button>
                   <button type="button" className={cx(miniBtn, 'text-danger')} onClick={() => removeVariant(variant.key)} aria-label={`Remove variant ${index + 1}`} title="Remove variant" disabled={data.variants.length === 1}><Trash /></button>
-                </div>
+                </div>}
               </div>)}
             </div>
             {data.optionNames.length > 0 && <button type="button" className={cx(dashedBtn, 'w-full justify-center !py-2.5')} onClick={addVariant}><Plus weight="bold" /> Add another variant</button>}
@@ -294,10 +297,10 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
         </section>
       </div>
 
-      <footer className="flex shrink-0 items-center justify-end gap-2.5 border-t border-ink/[.07] bg-paper/80 px-3.5 py-3 backdrop-blur-[18px] backdrop-saturate-[1.8] max-[520px]:flex-col-reverse max-[520px]:items-stretch">
-        {problem && <span className="mr-auto self-center text-[11.5px] text-gold-dark max-[520px]:mr-0" role="status">{problem}</span>}
-        {!editing && <button type="button" className={cx(btnSecondary, '!h-[38px] !rounded-[9px] !px-4')} disabled={!complete || saving} onClick={saveNext}>Save & scan next</button>}
-        <button className={cx(btnPrimary, '!h-[38px] !rounded-[9px] !px-4')} disabled={!complete || saving}><UploadSimple /> {saving ? 'Saving…' : editing ? 'Save changes' : 'Save & publish product'}</button>
+      <footer className="flex shrink-0 items-center justify-end gap-2.5 border-t border-ink/[.07] bg-paper/80 px-3.5 py-3 backdrop-blur-[18px] backdrop-saturate-[1.8] max-[520px]:flex-wrap max-[520px]:items-stretch">
+        {problem && <span className="mr-auto self-center text-[11.5px] text-gold-dark max-[520px]:mr-0 max-[520px]:w-full" role="status">{problem}</span>}
+        {!editing && <button type="button" className={cx(btnSecondary, '!h-[38px] !rounded-[9px] !px-4 max-[520px]:flex-1')} disabled={!complete || saving} onClick={saveNext}>Save & add next</button>}
+        <button className={cx(btnPrimary, '!h-[38px] !rounded-[9px] !px-4 max-[520px]:flex-1')} disabled={!complete || saving}><UploadSimple /> {saving ? 'Saving…' : editing ? 'Save changes' : 'Save product'}</button>
       </footer>
     </Dialog>
   </Backdrop>;
