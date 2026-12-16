@@ -19,13 +19,21 @@ export function checkImei(code) {
 
 let audio;
 /** Short beep so the cashier knows a scan registered. */
+// Phones (iOS especially) keep audio silent until the page has had a tap, so unlock it on the first touch.
+function audioContext() { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); return audio; }
+if (typeof window !== 'undefined') {
+  const unlock = () => { try { audioContext().resume?.(); } catch { /* audio is optional */ } window.removeEventListener('pointerdown', unlock); window.removeEventListener('touchend', unlock); window.removeEventListener('keydown', unlock); };
+  window.addEventListener('pointerdown', unlock); window.addEventListener('touchend', unlock); window.addEventListener('keydown', unlock);
+}
+
 export function beep() {
   try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audio.createOscillator(); const gain = audio.createGain();
-    osc.type = 'sine'; osc.frequency.value = 1040; gain.gain.value = 0.08;
-    osc.connect(gain); gain.connect(audio.destination);
-    osc.start(); osc.stop(audio.currentTime + 0.09);
+    const ctx = audioContext();
+    ctx.resume?.();
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = 1040; gain.gain.value = 0.15;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.12);
   } catch { /* audio is optional */ }
   try { navigator.vibrate?.(40); } catch { /* optional */ }
 }

@@ -50,15 +50,17 @@ export function CameraView({ onScan, className = '', paused = false }) {
         // Wait a tick: React dev mode mounts, unmounts and re-mounts at once, and only the last mount may open the camera.
         await Promise.resolve();
         if (cancelled) return;
-        controls = await reader.decodeFromVideoDevice(deviceId || undefined, video.current, result => {
+        // Ask for a sharp picture: the default 640x480 feed blurs the thin bars of a small EAN barcode and causes misreads.
+        const constraints = { audio: false, video: { ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: 'environment' } }), width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } };
+        controls = await reader.decodeFromConstraints(constraints, video.current, result => {
           if (!result) return;
           const code = result.getText();
           const now = Date.now();
           // The same code held in view is ignored until it has been out of view for 3 seconds.
           if (code === last.code && now - last.at < 3000) { last.at = now; return; }
-          // A code must be read twice in a row, so a one-off misread never counts.
+          // A code must be read 3 times in a row, so a misread (a thin bar read wrong) never counts.
           if (code !== pending.code) { pending = { code, hits: 1 }; return; }
-          if (++pending.hits < 2) return;
+          if (++pending.hits < 3) return;
           pending = { code: '', hits: 0 };
           last = { code, at: now };
           if (soundRef.current) beep(); else { try { navigator.vibrate?.(40); } catch { /* optional */ } }
