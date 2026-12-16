@@ -32,7 +32,11 @@ app.use(cookieParser());
 
 app.get('/api/health', async (_req, res) => {
   try { const { rows } = await pool.query('SELECT current_database() AS database,now() AS time'); res.json({ status: 'ok', ...rows[0] }); }
-  catch { res.status(503).json({ status: 'error', database: 'unavailable' }); }
+  catch (error) {
+    // Only the error CODE is shown publicly (e.g. ECONNREFUSED = no DATABASE_URL, 28P01 = wrong password, ENOTFOUND = bad host); the message goes to the server log.
+    console.error('Health check: database unavailable -', error.code || error.name, error.message);
+    res.status(503).json({ status: 'error', database: 'unavailable', code: error.code || error.name || 'UNKNOWN' });
+  }
 });
 app.use('/api/public', publicRoutes);          // no login: the shop's public order link
 app.use('/api/auth', authRoutes);
