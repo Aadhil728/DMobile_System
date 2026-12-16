@@ -85,25 +85,40 @@ export function Header() {
 export function Footer() {
   const { shop } = useStore();
   const maps = shop.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}` : '';
-  return <footer className="mt-16 border-t border-line bg-white">
-    <div className={cx(shell, 'grid gap-8 py-10 min-[720px]:grid-cols-[1.4fr_1fr_1fr]')}>
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-2.5"><img src={shop.logo} alt="" className="size-9 rounded-lg object-contain" /><b className="text-[16px]">{shop.name}</b></div>
-        <p className="max-w-[360px] text-[14px] leading-6 text-muted">{shop.tagline || 'Phones, accessories and expert repairs. Order online and we confirm on WhatsApp.'}</p>
+  const head = 'mb-1 text-[11px] uppercase tracking-[.1em] text-white/45';
+  const link = 'text-white/75 transition hover:text-gold hover:underline';
+  const perks = [[Package, 'Genuine products', 'New and checked phones, accessories'], [Wrench, 'Expert repairs', 'Screens, batteries and more'], [WhatsappLogo, 'Order on WhatsApp', 'We confirm every order with you'], [ShoppingBag, 'Pay on delivery', 'Cash on delivery or pay at the shop']];
+  return <footer className="mt-16 bg-ink text-white">
+    <div className="border-b border-white/10"><div className={cx(shell, 'grid gap-5 py-7 min-[560px]:grid-cols-2 min-[960px]:grid-cols-4')}>
+      {perks.map(([Icon, title, text]) => <div key={title} className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/[.07] text-gold"><Icon size={20} /></span><div className="flex flex-col"><b className="text-[14px] font-medium">{title}</b><small className="text-[12px] leading-5 text-white/55">{text}</small></div></div>)}
+    </div></div>
+    <div className={cx(shell, 'grid gap-9 py-12 min-[720px]:grid-cols-2 min-[960px]:grid-cols-[1.5fr_1fr_1fr_1.3fr]')}>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-2.5"><img src={shop.logo} alt="" className="size-10 rounded-lg bg-white object-contain p-0.5" /><b className="text-[17px] font-bold">{shop.name}</b></div>
+        <p className="max-w-[340px] text-[14px] leading-6 text-white/65">{shop.tagline || 'Phones, accessories and expert repairs. Order online and we confirm on WhatsApp.'}</p>
+        {shop.whatsapp && <a href={waLink(shop.whatsapp, 'Hi, I have a question')} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-[13px] font-medium text-[#1a1200] transition hover:brightness-110 active:scale-[.97]"><WhatsappLogo size={18} />Chat on WhatsApp</a>}
       </div>
-      <div className="flex flex-col gap-2 text-[14px]">
-        <b className="mb-1 text-[13px] uppercase tracking-[.06em] text-muted">Shop</b>
-        <a className="hover:underline" href={href('shop')}>All products</a><a className="hover:underline" href={href('repair')}>Book a repair</a><a className="hover:underline" href={href('track')}>Track an order</a><a className="hover:underline" href={href('about')}>Contact &amp; location</a>
+      <div className="flex flex-col gap-2.5 text-[14px]">
+        <b className={head}>Shop</b>
+        <a className={link} href={href('shop')}>All products</a><a className={link} href={href('shop')}>New arrivals</a><a className={link} href={href('cart')}>Your basket</a><a className={link} href={href('track')}>Track an order</a>
       </div>
-      <div className="flex flex-col gap-2 text-[14px]">
-        <b className="mb-1 text-[13px] uppercase tracking-[.06em] text-muted">Get in touch</b>
-        {shop.whatsapp && <a className="flex items-center gap-2 hover:underline" href={waLink(shop.whatsapp, 'Hi, I have a question')} target="_blank" rel="noreferrer"><WhatsappLogo size={17} className="text-[#1f9d55]" />{shop.whatsapp}</a>}
-        {shop.phone && <a className="flex items-center gap-2 hover:underline" href={`tel:${shop.phone.replace(/\s/g, '')}`}><Phone size={17} />{shop.phone}</a>}
-        {shop.address && <a className="flex items-start gap-2 hover:underline" href={maps} target="_blank" rel="noreferrer"><MapPin size={17} className="mt-0.5 shrink-0" /><span>{shop.address}</span></a>}
-        {!shop.whatsapp && !shop.phone && !shop.address && <span className="text-muted">Contact details coming soon.</span>}
+      <div className="flex flex-col gap-2.5 text-[14px]">
+        <b className={head}>Support</b>
+        <a className={link} href={href('repair')}>Book a repair</a><a className={link} href={href('about')}>Contact &amp; location</a><a className={link} href={href('track')}>Order status</a>
+      </div>
+      <div className="flex flex-col gap-3 text-[14px]">
+        <b className={head}>Visit or call us</b>
+        {shop.address && <a className={cx(link, 'flex items-start gap-2.5')} href={maps} target="_blank" rel="noreferrer"><MapPin size={18} className="mt-0.5 shrink-0 text-gold" /><span>{shop.address}</span></a>}
+        {shop.phone && <a className={cx(link, 'flex items-center gap-2.5')} href={`tel:${shop.phone.replace(/\s/g, '')}`}><Phone size={18} className="text-gold" />{shop.phone}</a>}
+        {shop.whatsapp && <a className={cx(link, 'flex items-center gap-2.5')} href={waLink(shop.whatsapp, 'Hi, I have a question')} target="_blank" rel="noreferrer"><WhatsappLogo size={18} className="text-gold" />{shop.whatsapp}</a>}
+        {!shop.whatsapp && !shop.phone && !shop.address && <span className="text-white/55">Contact details coming soon.</span>}
       </div>
     </div>
-    <div className="border-t border-line py-4"><div className={cx(shell, 'flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted')}><span>© {new Date().getFullYear()} {shop.name}. Prices in LKR.</span><a href="/admin" className="hover:text-ink hover:underline">Staff sign in</a></div></div>
+    <div className="border-t border-white/10 py-5"><div className={cx(shell, 'flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[12px] text-white/50')}>
+      <span>&copy; {new Date().getFullYear()} {shop.name}. All rights reserved. Prices in LKR.</span>
+      <span>Developed by <b className="font-medium text-white/80">Aara Creations</b></span>
+      <a href="/admin" className="transition hover:text-gold hover:underline">Staff sign in</a>
+    </div></div>
   </footer>;
 }
 
