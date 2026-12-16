@@ -88,7 +88,7 @@ export default function DashboardOverview({ products, repairs, sales, user, onLo
   const roleName = { admin: 'Store administrator', manager: 'Manager', cashier: 'Cashier', technician: 'Technician' }[user?.role] || user?.role || '';
   const card = 'min-w-0 rounded-[14px] border border-line bg-white p-4 max-[720px]:p-3';
   const cardTitle = 'text-[15px] font-bold leading-[22px] tracking-[-.015em] text-ink';
-  const cardSub = 'text-[11.5px] leading-[17px] text-muted';
+  const cardSub = 'text-[11px] leading-[17px] text-muted';
   const kicker = 'text-[10px] font-bold uppercase leading-4 tracking-[.06em] text-muted';
   const rangeLabel = `${rangeDays} days`;
   const renderMethodDelta = (current, previous) => {
@@ -99,7 +99,7 @@ export default function DashboardOverview({ products, repairs, sales, user, onLo
 
   return <Page>
     <PageHeader eyebrow={now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} title="Business overview" text={`${greeting}, ${userName}. Here is how the store is performing.`}>
-      <button type="button" onClick={() => onNavigate('pos')} className={btnPrimary}><ShoppingCart size={16} /> Open POS</button>
+      <button type="button" onClick={() => onNavigate('pos')} className={btnPrimary} aria-label="Open POS register" title="Open POS register"><ShoppingCart size={16} /> <span className="max-[720px]:hidden">Open POS</span></button>
     </PageHeader>
     <div className="flex w-full min-w-0 flex-col gap-3 pb-2 max-[720px]:gap-2">
       <KpiGrid aria-label="Key store metrics">
@@ -211,7 +211,7 @@ export default function DashboardOverview({ products, repairs, sales, user, onLo
             {[...outOfStock, ...lowStock].slice(0, 6).map(sku => <li key={sku.id} className="flex items-center gap-2 py-2">
               <Thumb size={34} src={sku.imageUrl || sku.product.imageUrl} name={sku.title} accessory={isAccessory(sku.product)} />
               <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-[13px] font-normal text-ios-text">{sku.title}</b><small className="truncate text-[12px] text-ios-sub">{sku.product.detail}</small></span>
-              <em className={cx('whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold uppercase not-italic', sku.stock === 0 ? 'bg-ios-bad/10 text-ios-bad' : 'bg-ios-warn/10 text-ios-warn')}>{sku.stock === 0 ? 'Out of stock' : `${sku.stock} left`}</em>
+              <em className={cx('whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold uppercase not-italic', sku.stock === 0 ? 'bg-ios-bad/10 text-ios-bad' : 'bg-ios-warn/10 text-ios-warn')}>{sku.stock === 0 ? 'Out of stock' : `${sku.stock} left`}</em>
             </li>)}
           </ul>}
         </article>

@@ -22,7 +22,7 @@ function Tab({ icon: Icon, text, active, badge, onClick }) {
   return <button onClick={onClick} aria-label={text} aria-current={active ? 'page' : undefined}
     className={cx('relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-lg transition active:scale-95', active ? 'text-ink' : 'text-[#7b7e84]')}>
     <Icon size={23} weight={active ? 'fill' : 'regular'} />
-    <span className="text-[10.5px] font-medium leading-none">{text}</span>
+    <span className="text-[11px] font-medium leading-none">{text}</span>
     {badge && <i className="absolute right-[22%] top-1 rounded-full bg-gold px-[5px] py-0.5 text-[9px] not-italic leading-none text-[#1a1200]">{badge}</i>}
   </button>;
 }
@@ -76,7 +76,7 @@ export default function Sidebar({ user, page, setPage, expanded, setExpanded, on
       {(user.role === 'admin' || user.role === 'manager') && <Nav icon={<Gear />} text="Settings" active={page === 'settings'} expanded={expanded} onClick={() => setPage('settings')} />}
       <div className={cx('mt-1 flex min-h-[42px] items-center gap-2 border-t border-line px-[5px] py-1', !expanded && 'justify-center px-0')}>
         {expanded && <span className="grid size-[27px] shrink-0 place-items-center rounded-full bg-ink text-[10px] font-bold text-white">{(user.name || '?')[0].toUpperCase()}</span>}
-        {expanded && <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-[11.5px] leading-4">{user.name}</b><small className="whitespace-nowrap text-[9.5px] leading-[13px] text-muted">{roleLabel(user.role)}</small></span>}
+        {expanded && <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-[11px] leading-4">{user.name}</b><small className="whitespace-nowrap text-[10px] leading-[13px] text-muted">{roleLabel(user.role)}</small></span>}
         <button className={cx('grid shrink-0 place-items-center rounded-md text-[#4a4b4c] transition hover:bg-[#ffdad5] hover:text-danger [&_svg]:size-4', expanded ? 'size-[27px]' : 'size-9')} onClick={onLogout} aria-label="Sign out" title="Sign out"><SignOut /></button>
       </div>
     </div>

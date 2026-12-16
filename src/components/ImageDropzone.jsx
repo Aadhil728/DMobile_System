@@ -76,7 +76,7 @@ export default function ImageDropzone({ value, onChange, label = 'Product photog
 
   return <div
     ref={zoneRef}
-    className={cx('my-3 flex cursor-pointer items-center gap-3 rounded-[10px] border-[1.5px] border-dashed p-3 transition focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-gold/30',
+    className={cx('my-3 flex cursor-pointer items-center gap-3 rounded-[10px] border-[1.5px] border-dashed p-3 transition max-[720px]:my-2 max-[720px]:gap-2.5 max-[720px]:p-2 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-gold/30',
       error ? 'border-danger bg-[#fff6f4]' : dragging ? 'border-gold bg-[#fff8e6] [&_*]:pointer-events-none' : 'border-[#b9b5b3] bg-soft hover:border-[#8b8887] hover:bg-white')}
     role="button"
     tabIndex={0}
@@ -89,14 +89,14 @@ export default function ImageDropzone({ value, onChange, label = 'Product photog
     onDragLeave={() => { depth.current = Math.max(0, depth.current - 1); if (!depth.current) setDragging(false); }}
     onDrop={drop}
   >
-    <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white text-muted">{value ? <img className="size-full object-contain" src={value} alt="Product preview" /> : <ImageSquare className="size-6" />}</span>
+    <span className="grid size-16 max-[720px]:size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white text-muted">{value ? <img className="size-full object-contain" src={value} alt="Product preview" /> : <ImageSquare className="size-6" />}</span>
     <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
       <b className="text-[12px] font-normal">{dragging ? 'Release to upload' : value ? 'Image ready' : label}</b>
-      <small className={cx('truncate text-[11px]', error ? 'whitespace-normal font-normal text-danger' : 'text-muted')}>{error || (fileInfo ? `${fileInfo.name} · ${(fileInfo.size / 1024).toFixed(0)} KB` : value ? 'Drop a new image to replace it' : 'Drag & drop an image here, or click to browse')}</small>
-      <small className="text-[10px] text-[#8b8887]">PNG, JPG or WebP · up to 5MB · you can also paste</small>
+      <small className={cx('truncate text-[11px]', error ? 'whitespace-normal font-normal text-danger' : 'text-muted')}>{error || (fileInfo ? `${fileInfo.name} · ${(fileInfo.size / 1024).toFixed(0)} KB` : value ? 'Drop a new image to replace it' : <><span className="max-[720px]:hidden">Drag & drop an image here, or click to browse</span><span className="min-[721px]:hidden">Tap to add a photo</span></>)}</small>
+      <small className="text-[10px] text-[#8b8887] max-[720px]:hidden">PNG, JPG or WebP · up to 5MB · you can also paste</small>
     </span>
     <span className="flex shrink-0 items-center gap-1.5">
-      <span className="inline-flex items-center gap-[5px] rounded-lg border border-line bg-white px-2.5 py-1.5 text-[11px] font-bold [&_svg]:size-3.5"><UploadSimple /> {value ? 'Replace' : 'Browse'}</span>
+      <span className="inline-flex items-center gap-[5px] rounded-lg border border-line bg-white px-2.5 py-1.5 text-[11px] font-bold [&_svg]:size-3.5"><UploadSimple /> <span className="max-[720px]:hidden">{value ? 'Replace' : 'Browse'}</span></span>
       {value && <button type="button" className="grid size-7 place-items-center rounded-lg border border-line bg-white text-danger transition hover:bg-[#ffdad5]" onClick={remove} aria-label="Remove image"><X /></button>}
     </span>
     <input ref={inputRef} type="file" accept={ACCEPTED.join(',')} hidden onClick={event => event.stopPropagation()} onChange={event => { accept(event.target.files?.[0]); event.target.value = ''; }} />

@@ -5,7 +5,7 @@ import { cx } from '../ui';
 export function Panel({ title, text, count, children }) {
   return <section className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgba(17,19,21,.04),0_8px_24px_-12px_rgba(17,19,21,.08)]">
     {title && <div className="flex items-center justify-between gap-5 px-5 pb-3.5 pt-5 max-[980px]:items-start max-[720px]:gap-3 max-[720px]:px-3.5 max-[720px]:pb-3 max-[720px]:pt-3.5">
-      <div><h2 className="text-[16px] font-bold leading-[22px] tracking-[-.015em]">{title}</h2>{text && <p className="text-[12px] leading-[18px] text-muted">{text}</p>}</div>
+      <div><h2 className="text-[15px] font-bold leading-[22px] tracking-[-.015em]">{title}</h2>{text && <p className="text-[12px] leading-[18px] text-muted">{text}</p>}</div>
       {count != null && <span className="shrink-0 whitespace-nowrap rounded-full border border-line bg-soft px-2.5 py-[3px] text-[11px] font-normal">{count}</span>}
     </div>}
     {children}
@@ -18,7 +18,7 @@ export default function DataTable({ columns, children, toolbar, footer, empty, m
     <div className={cx('overflow-auto', cards !== undefined && 'max-[720px]:hidden')}>
       <table className="w-full border-separate border-spacing-0" style={{ minWidth }}>
         <thead><tr>{columns.map(column => <th key={column.key} style={column.width ? { width: column.width } : undefined}
-          className={cx('sticky top-0 z-[2] whitespace-nowrap border-b border-ink/10 bg-white/80 px-4 py-[11px] text-[10.5px] font-medium leading-4 text-[#6b6665] backdrop-blur-[14px] backdrop-saturate-[1.8] first:pl-5 last:pr-5 max-[720px]:px-3', column.align === 'right' ? 'text-right' : 'text-left')}>{column.label}</th>)}</tr></thead>
+          className={cx('sticky top-0 z-[2] whitespace-nowrap border-b border-ink/10 bg-white/80 px-4 py-[11px] text-[11px] font-medium leading-4 text-[#6b6665] backdrop-blur-[14px] backdrop-saturate-[1.8] first:pl-5 last:pr-5 max-[720px]:px-3', column.align === 'right' ? 'text-right' : 'text-left')}>{column.label}</th>)}</tr></thead>
         <tbody>{children}</tbody>
       </table>
       {empty}
@@ -34,19 +34,19 @@ export function Tr({ open, nested, total, className = '', ...props }) {
 }
 
 export function Td({ right, className = '', ...props }) {
-  return <td className={cx('px-4 py-[13px] align-middle text-[12px] leading-[18px] text-ink shadow-[inset_0_-1px_0_rgba(17,19,21,.07)] transition-colors first:pl-5 last:pr-5 group-last:shadow-none group-hover:bg-gold/[.05] group-hover:first:rounded-l-[10px] group-hover:last:rounded-r-[10px] max-[720px]:px-3 max-[720px]:text-[11.5px]', right && 'text-right font-medium', className)} {...props} />;
+  return <td className={cx('px-4 py-[13px] align-middle text-[12px] leading-[18px] text-ink shadow-[inset_0_-1px_0_rgba(17,19,21,.07)] transition-colors first:pl-5 last:pr-5 group-last:shadow-none group-hover:bg-gold/[.05] group-hover:first:rounded-l-[10px] group-hover:last:rounded-r-[10px] max-[720px]:px-3 max-[720px]:text-[11px]', right && 'text-right font-medium', className)} {...props} />;
 }
 
 /** Strong first line, quiet second line. */
 export function CellCopy({ title, sub, className = '' }) {
-  return <span className={cx('flex min-w-0 flex-col', className)}><b className="font-normal">{title}</b>{sub != null && sub !== '' && <small className="mt-0.5 text-[10.5px] leading-4 text-[#7a7573]">{sub}</small>}</span>;
+  return <span className={cx('flex min-w-0 flex-col', className)}><b className="font-normal">{title}</b>{sub != null && sub !== '' && <small className="mt-0.5 text-[11px] leading-4 text-[#7a7573]">{sub}</small>}</span>;
 }
 
 export const CellProduct = ({ className = '', ...props }) => <div className={cx('flex min-w-0 items-center gap-2.5', className)} {...props} />;
 export const RowActions = ({ className = '', ...props }) => <div className={cx('inline-flex items-center justify-end gap-1.5', className)} {...props} />;
 
 export function StockPill({ low, children }) {
-  return <span className={cx('inline-flex rounded-full px-[9px] py-1 text-[9.5px] font-semibold uppercase tracking-[.04em]', low ? 'bg-[#ffdcc3]/50 text-[#633000]' : 'bg-[#c5ffc8]/50 text-[#004418]')}>{children}</span>;
+  return <span className={cx('inline-flex rounded-full px-[9px] py-1 text-[10px] font-semibold uppercase tracking-[.04em]', low ? 'bg-[#ffdcc3]/50 text-[#633000]' : 'bg-[#c5ffc8]/50 text-[#004418]')}>{children}</span>;
 }
 
 export function Empty({ icon, title, text }) {

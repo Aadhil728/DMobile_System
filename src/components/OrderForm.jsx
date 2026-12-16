@@ -77,7 +77,7 @@ export default function OrderForm({ order, products, onClose, onSaved }) {
             const price = entry?.variant.price ?? fallback?.price ?? 0;
             return <div key={item.variantId} className="grid grid-cols-[36px_minmax(0,1fr)_auto_auto_28px] items-center gap-2.5 border-t border-[#efecec] pt-2.5 max-[520px]:grid-cols-[36px_minmax(0,1fr)_auto]">
               <Thumb src={entry?.variant.imageUrl || entry?.product.imageUrl || fallback?.imageUrl} name={name} accessory={entry ? isAccessory(entry.product) : false} />
-              <span className="flex min-w-0 flex-col"><b className="truncate text-[12.5px] font-normal">{name}</b><small className="truncate text-[11px] text-muted">{label ? `${label} · ` : ''}{money.format(price)} each</small></span>
+              <span className="flex min-w-0 flex-col"><b className="truncate text-[12px] font-normal">{name}</b><small className="truncate text-[11px] text-muted">{label ? `${label} · ` : ''}{money.format(price)} each</small></span>
               <div className="flex items-center overflow-hidden rounded-lg border border-line">
                 <button type="button" onClick={() => step(item.variantId, -1)} disabled={item.qty <= 1} aria-label={`Decrease ${name}`} className="grid h-[30px] w-7 place-items-center bg-soft disabled:opacity-40"><Minus weight="bold" size={12} /></button>
                 <span className="min-w-7 text-center text-[12px] tabular-nums">{item.qty}</span>
@@ -101,7 +101,7 @@ export default function OrderForm({ order, products, onClose, onSaved }) {
       <footer className="flex items-center justify-between gap-3 border-t border-line bg-soft px-5 py-3 max-[520px]:flex-col max-[520px]:items-stretch">
         <div className="flex flex-col text-[12px] text-muted"><span>Items {money.format(subtotal)}{fee > 0 && <> + delivery {money.format(fee)}</>}</span><b className="text-[16px] font-bold text-ink tabular-nums">{money.format(subtotal + fee)}</b></div>
         <div className="flex items-center gap-2">
-          {problem && <span className="mr-1 text-[11.5px] text-gold-dark max-[520px]:hidden" role="status">{problem}</span>}
+          {problem && <span className="mr-1 text-[11px] text-gold-dark max-[520px]:hidden" role="status">{problem}</span>}
           <button type="button" className={btnSecondary} onClick={onClose}>Cancel</button>
           <button className={cx(btnPrimary)} disabled={Boolean(problem) || busy}><CheckCircle weight="bold" /> {busy ? 'Saving…' : editing ? 'Save changes' : 'Save order'}</button>
         </div>

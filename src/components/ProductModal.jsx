@@ -31,7 +31,7 @@ const fromProduct = product => ({
   optionNames: [...(product.optionNames || [])],
   variants: (product.variants?.length ? product.variants : [blankVariant()]).map(variant => ({ ...variant, stock: variant.onHand ?? variant.stock, key: variant.id || newKey(), options: { ...(variant.options || {}) }, imeis: [...(variant.imeis || [])] })),
 });
-const sectionCard = 'rounded-[10px] border border-line bg-white p-3.5';
+const sectionCard = 'rounded-[10px] border border-line bg-white p-3.5 max-[520px]:p-3';
 const chipTone = on => cx('rounded-full px-2.5 py-1 text-[10px] font-bold', on ? 'bg-[#c5ffc8] text-[#004418]' : 'bg-soft text-muted');
 const miniBtn = 'grid size-8 place-items-center rounded-lg border border-line bg-white transition hover:enabled:bg-soft active:enabled:scale-90 disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-3.5';
 const dashedBtn = 'inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#b9b5b3] bg-white px-2.5 py-1.5 text-[11px] font-normal transition hover:border-[#8b8887] hover:bg-soft active:scale-[.97]';
@@ -170,8 +170,8 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
   const stockOfVariant = variant => data.imeiTracked ? variant.imeis.length : (Number(variant.stock) || 0);
   const totalStock = data.variants.reduce((sum, variant) => sum + stockOfVariant(variant), 0);
 
-  const Switch = ({ checked, onChange, title, text, className = '' }) => <label className={cx('flex cursor-pointer items-center justify-between gap-4 rounded-[10px] border border-line bg-white px-3.5 py-3', className)}>
-    <span className="flex flex-1 flex-col gap-0.5"><b className="text-[12px] font-normal">{title}</b><small className="text-[11px] leading-4 text-muted">{text}</small></span>
+  const Switch = ({ checked, onChange, title, text, className = '' }) => <label className={cx('flex cursor-pointer items-center justify-between gap-4 rounded-[10px] border border-line bg-white px-3.5 py-3 max-[850px]:py-2.5', className)}>
+    <span className="flex flex-1 flex-col gap-0.5"><b className="text-[12px] font-normal">{title}</b><small className="text-[11px] leading-4 text-muted max-[850px]:hidden">{text}</small></span>
     <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
     <i aria-hidden="true" className="relative h-[22px] w-[38px] shrink-0 rounded-full bg-[#cfcbc9] transition-colors after:absolute after:left-[3px] after:top-[3px] after:size-4 after:rounded-full after:bg-white after:shadow-[0_1px_2px_rgba(0,0,0,.25)] after:transition-transform after:duration-200 after:content-[''] peer-checked:bg-[#1f9d55] peer-checked:after:translate-x-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold" />
   </label>;
@@ -179,44 +179,45 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
 
   return <Backdrop className="!p-[18px] max-[850px]:!p-2.5">
     <Dialog as="form" onSubmit={submit} className="flex max-h-[calc(100dvh-36px)] w-[min(1080px,100%)] flex-col overflow-hidden bg-paper max-[850px]:max-h-[calc(100dvh-20px)]">
-      <header className="z-[4] flex shrink-0 items-center justify-between gap-5 border-b border-ink/[.07] bg-paper/80 px-5 py-4 backdrop-blur-[18px] backdrop-saturate-[1.8] max-[520px]:p-3">
+      <header className="z-[4] flex shrink-0 items-center justify-between gap-5 border-b border-ink/[.07] bg-paper/80 px-5 py-4 backdrop-blur-[18px] backdrop-saturate-[1.8] max-[520px]:px-3.5 max-[520px]:py-2.5">
         <div>
-          <p className={eyebrow}>{editing ? 'Catalogue update' : 'Catalogue intake'}</p>
-          <h2 className="my-[3px] text-[17px] font-bold">{editing ? 'Edit product' : 'Add product'}</h2>
-          <p className="text-[12px] text-muted">{editing ? 'Update details, pricing and stock for this item.' : 'Scan the box barcode, then fill in the details.'}</p>
+          <p className={cx(eyebrow, 'max-[520px]:hidden')}>{editing ? 'Catalogue update' : 'Catalogue intake'}</p>
+          <h2 className="my-[3px] text-[17px] font-bold max-[520px]:my-0">{editing ? 'Edit product' : 'Add product'}</h2>
+          <p className="text-[12px] text-muted max-[520px]:hidden">{editing ? 'Update details, pricing and stock for this item.' : 'Scan the box barcode, then fill in the details.'}</p>
         </div>
         <button type="button" className={iconBtn} onClick={onClose} aria-label="Close"><X /></button>
       </header>
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,5fr)_minmax(460px,7fr)] items-start gap-3.5 overflow-y-auto p-3.5 max-[850px]:grid-cols-1 max-[520px]:p-2.5">
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 max-[520px]:gap-2">
           <section className={sectionCard}>
-            <div className="mb-3 flex items-center justify-between gap-2.5">
+            <div className="mb-3 flex max-[850px]:mb-2 items-center justify-between gap-2.5">
               <span className="flex items-center gap-[7px] text-[12px] font-bold"><Barcode size={18} className="text-gold" /> Barcode & IMEI scanner</span>
               <Verified on={scanned} off="Ready" />
             </div>
             {cameraOn
-              ? <CameraView onScan={applyScan} className={cx('h-[218px] w-full border', scanned ? 'border-gold' : 'border-[#45474a]')} />
-              : <div className={cx('flex min-h-[218px] flex-col items-center justify-center gap-3 rounded-[9px] border bg-[#1a1c1e] p-5 text-[#f1f0f3]', scanned ? 'border-gold' : 'border-[#45474a]')}>
+              ? <CameraView onScan={applyScan} className={cx('h-[218px] w-full border max-[850px]:h-[170px]', scanned ? 'border-gold' : 'border-[#45474a]')} />
+              : <div className={cx('flex min-h-[218px] flex-col items-center justify-center gap-3 rounded-[9px] border bg-[#1a1c1e] max-[850px]:hidden p-5 text-[#f1f0f3]', scanned ? 'border-gold' : 'border-[#45474a]')}>
                   <div className="flex size-[132px] flex-col items-center justify-center gap-[7px] rounded-[9px] border-2 border-dashed border-[#ffba46] text-[#ffba46]"><Barcode size={42} /><span className="text-[10px] font-medium">CAMERA OFF</span></div>
                   <p className="max-w-[260px] text-center text-[11px] leading-[17px] text-[#d0cccb]">{scanned ? 'Code captured and added to a variant' : 'Start the camera to scan a box barcode or IMEI, or use a USB scanner below'}</p>
                 </div>}
-            <div className="mt-2.5">
-              <button type="button" className={cx(cameraOn ? btnSecondary : btnPrimary, '!h-9 w-full !text-[11.5px]')} onClick={() => setCameraOn(on => !on)}><Camera /> {cameraOn ? 'Stop camera' : 'Start camera'}</button>
+            <div className="mt-2.5 max-[850px]:hidden">
+              <button type="button" className={cx(cameraOn ? btnSecondary : btnPrimary, '!h-9 w-full !text-[11px]')} onClick={() => setCameraOn(on => !on)}><Camera /> {cameraOn ? 'Stop camera' : 'Start camera'}</button>
             </div>
-            {scanNote && <p aria-live="polite" className={cx('mt-2 flex items-start gap-1.5 rounded-lg border px-2.5 py-2 text-[11.5px]', scanNote.ok === true ? 'border-[#bfe8c4] bg-[#f0fbf1] text-[#004418]' : 'border-[#ffdcc3] bg-[#fff4ec] text-[#633000]')}>{scanNote.ok === true ? <CheckCircle size={15} weight="fill" className="mt-px shrink-0" /> : <Warning size={15} className="mt-px shrink-0" />}<span>{scanNote.message}</span></p>}
-            <label className="mt-[11px] flex flex-col gap-1 border-t border-line pt-[11px] text-[11px] font-medium text-muted">Or scan / paste a barcode or 15-digit IMEI
+            {scanNote && <p aria-live="polite" className={cx('mt-2 flex items-start gap-1.5 rounded-lg border px-2.5 py-2 text-[11px]', scanNote.ok === true ? 'border-[#bfe8c4] bg-[#f0fbf1] text-[#004418]' : 'border-[#ffdcc3] bg-[#fff4ec] text-[#633000]')}>{scanNote.ok === true ? <CheckCircle size={15} weight="fill" className="mt-px shrink-0" /> : <Warning size={15} className="mt-px shrink-0" />}<span>{scanNote.message}</span></p>}
+            <label className="mt-[11px] flex flex-col gap-1 border-t border-line pt-[11px] text-[11px] font-medium text-muted max-[850px]:mt-0 max-[850px]:border-0 max-[850px]:pt-0"><span className="max-[850px]:hidden">Or scan / paste a barcode or 15-digit IMEI</span><span className="min-[851px]:hidden">Barcode or IMEI</span>
               <div className="flex gap-1.5">
                 <input className={field} value={scanText} onChange={event => setScanText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); applyScan(scanText); } }} placeholder="359482109483888" />
-                <button type="button" onClick={() => applyScan(scanText)} className="h-[34px] rounded-lg border border-line bg-white px-3 text-[11.5px] font-normal text-ink transition hover:bg-soft active:scale-95">Add</button>
+                <button type="button" onClick={() => applyScan(scanText)} className="h-[34px] rounded-lg border border-line bg-white px-3 text-[11px] font-normal text-ink transition hover:bg-soft active:scale-95">Add</button>
+                <button type="button" onClick={() => setCameraOn(on => !on)} aria-label={cameraOn ? 'Stop camera' : 'Start camera'} title={cameraOn ? 'Stop camera' : 'Start camera'} className={cx('grid size-[34px] shrink-0 place-items-center rounded-lg border min-[851px]:hidden [&_svg]:size-4', cameraOn ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink')}><Camera /></button>
               </div>
             </label>
           </section>
           {recentScans.length > 0 && <section className={sectionCard}>
             <h3 className="mb-[9px] text-[10px] font-bold uppercase tracking-[.06em] text-muted">Scanned this session</h3>
             {recentScans.map(item => <div key={item.code} className="mt-1.5 flex items-center justify-between gap-2 rounded-[7px] border border-line bg-soft p-2">
-              <span className="flex min-w-0 flex-col"><b className="truncate text-[11.5px]">{item.code}</b><small className="truncate text-[10px] font-medium text-muted">{item.message}</small></span>
-              <i className={cx('shrink-0 rounded-full px-2 py-[3px] text-[9.5px] font-bold not-italic', item.ok ? 'bg-[#c5ffc8]/50 text-[#004418]' : 'bg-[#ffdcc3]/60 text-[#633000]')}>{item.ok ? 'ADDED' : 'REFUSED'}</i>
+              <span className="flex min-w-0 flex-col"><b className="truncate text-[11px]">{item.code}</b><small className="truncate text-[10px] font-medium text-muted">{item.message}</small></span>
+              <i className={cx('shrink-0 rounded-full px-2 py-[3px] text-[10px] font-bold not-italic', item.ok ? 'bg-[#c5ffc8]/50 text-[#004418]' : 'bg-[#ffdcc3]/60 text-[#633000]')}>{item.ok ? 'ADDED' : 'REFUSED'}</i>
             </div>)}
           </section>}
         </div>
@@ -227,16 +228,16 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
             <Verified on={scanned} off="Manual" />
           </div>
           <ImageDropzone value={data.imageUrl} onChange={url => change('imageUrl', url)} label="Main product photo" />
-          <div className="mt-3 grid grid-cols-2 items-start gap-2.5 max-[520px]:grid-cols-1">
-            <label className={cx(fieldLabel, 'col-span-2 max-[520px]:col-span-1')}>Product name<input className={field} id="product-upload-name" required value={data.name} onChange={event => change('name', event.target.value)} placeholder="e.g. iPhone 16 Pro" /></label>
+          <div className="mt-3 grid grid-cols-2 items-start gap-2.5">
+            <label className={cx(fieldLabel, 'col-span-2')}>Product name<input className={field} id="product-upload-name" required value={data.name} onChange={event => change('name', event.target.value)} placeholder="e.g. iPhone 16 Pro" /></label>
             <label className={fieldLabel}>Brand<SearchableSelect required value={data.brand} onChange={event => change('brand', event.target.value)} placeholder="Select brand" searchPlaceholder="Search brands..." ariaLabel="Brand" options={withCurrent(['Apple', 'Samsung', 'Google', 'Xiaomi', 'Huawei', 'Other'], data.brand)} /></label>
             <label className={fieldLabel}>Category<SearchableSelect required value={data.category} onChange={event => change('category', event.target.value)} placeholder="Select category" searchPlaceholder="Search categories..." ariaLabel="Category" options={withCurrent(['New phones', 'Pre-owned devices', 'Accessories', 'Repair parts'], data.category)} /></label>
-            <label className={cx(fieldLabel, 'col-span-2 max-[520px]:col-span-1')}>Description<input className={field} required value={data.detail} onChange={event => change('detail', event.target.value)} placeholder="Key specifications shared by every variant" /></label>
-            <label className={cx(fieldLabel, 'col-span-2 max-[520px]:col-span-1')}>Condition / battery health<SearchableSelect required value={data.condition} onChange={event => change('condition', event.target.value)} placeholder="Select condition" searchPlaceholder="Search conditions..." ariaLabel="Condition or battery health" options={withCurrent(['Sealed new · 100% battery', 'Grade A+ · 97% battery', 'Grade A · 92% battery', 'Accessory', 'OEM repair part'], data.condition)} /></label>
+            <label className={cx(fieldLabel, 'col-span-2')}>Description<input className={field} required value={data.detail} onChange={event => change('detail', event.target.value)} placeholder="Key specifications shared by every variant" /></label>
+            <label className={cx(fieldLabel, 'col-span-2')}>Condition / battery health<SearchableSelect required value={data.condition} onChange={event => change('condition', event.target.value)} placeholder="Select condition" searchPlaceholder="Search conditions..." ariaLabel="Condition or battery health" options={withCurrent(['Sealed new · 100% battery', 'Grade A+ · 97% battery', 'Grade A · 92% battery', 'Accessory', 'OEM repair part'], data.condition)} /></label>
           </div>
 
           <Switch className="mt-3.5" checked={data.imeiTracked} onChange={event => change('imeiTracked', event.target.checked)} title="Track each phone by IMEI" text="Every unit has its own IMEI / serial number. Stock is the number of IMEIs, and the POS asks which unit is being sold." />
-          {data.imeiTracked && editing && !initialData?.imeiTracked && totalStock > 0 && <p className="mt-2 rounded-lg border border-[#ffdcc3] bg-[#fff4ec] px-3 py-2 text-[11.5px] text-[#633000]">This product is currently counted as {initialData.stock} units. After you turn tracking on, add the IMEI of every phone you have - the stock count will become the number of IMEIs.</p>}
+          {data.imeiTracked && editing && !initialData?.imeiTracked && totalStock > 0 && <p className="mt-2 rounded-lg border border-[#ffdcc3] bg-[#fff4ec] px-3 py-2 text-[11px] text-[#633000]">This product is currently counted as {initialData.stock} units. After you turn tracking on, add the IMEI of every phone you have - the stock count will become the number of IMEIs.</p>}
           <div className="mt-3.5 flex flex-col gap-2.5 border-t border-line pt-3.5">
             <Switch checked={data.hasVariants} onChange={event => toggleVariants(event.target.checked)} title="This product has variants" text="Turn on if it comes in different colours, storage sizes or models. Each combination gets its own price, barcode and stock." />
             <p className="text-[11px] text-muted">{data.hasVariants ? `${data.variants.length} ${data.variants.length === 1 ? 'variant' : 'variants'} · ` : ''}{totalStock} {totalStock === 1 ? 'unit' : 'units'} in total{data.imeiTracked ? ' · scanner adds IMEIs to the highlighted item' : ''}</p>
@@ -275,8 +276,8 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
                     </label>)}
                   </div>
                   {data.imeiTracked && <div className="flex flex-col gap-1.5 rounded-lg border border-line bg-soft p-2.5">
-                    <span className="flex items-center justify-between text-[11px] font-medium text-[#5f5b59]">IMEIs in stock<b className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-normal tabular-nums text-ink">{variant.imeis.length} {variant.imeis.length === 1 ? 'unit' : 'units'}</b></span>
-                    {variant.imeis.length > 0 && <div className="flex max-h-[112px] flex-wrap gap-1.5 overflow-y-auto">{variant.imeis.map(imei => <span key={imei} className="inline-flex items-center overflow-hidden rounded-md border border-line bg-white text-[11.5px] tabular-nums">
+                    <span className="flex items-center justify-between text-[11px] font-medium text-[#5f5b59]">IMEIs in stock<b className="rounded-full bg-white px-2 py-0.5 text-[11px] font-normal tabular-nums text-ink">{variant.imeis.length} {variant.imeis.length === 1 ? 'unit' : 'units'}</b></span>
+                    {variant.imeis.length > 0 && <div className="flex max-h-[112px] flex-wrap gap-1.5 overflow-y-auto">{variant.imeis.map(imei => <span key={imei} className="inline-flex items-center overflow-hidden rounded-md border border-line bg-white text-[11px] tabular-nums">
                       <span className="px-2 py-1">{imei}</span><button type="button" onClick={() => removeImei(variant.key, imei)} aria-label={`Remove IMEI ${imei}`} className="grid h-full w-6 place-items-center self-stretch text-muted transition hover:bg-[#ffdad5] hover:text-danger"><X size={11} /></button></span>)}</div>}
                     <input className={inputWhite} value={imeiInputs[variant.key] || ''} onChange={event => setImeiInputs(current => ({ ...current, [variant.key]: event.target.value }))}
                       onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); const result = addImeis(variant.key, imeiInputs[variant.key] || ''); if (result.ok) setImeiInputs(current => ({ ...current, [variant.key]: '' })); } }}
@@ -298,7 +299,7 @@ export default function ProductModal({ initialData, products = [], onClose, onSa
       </div>
 
       <footer className="flex shrink-0 items-center justify-end gap-2.5 border-t border-ink/[.07] bg-paper/80 px-3.5 py-3 backdrop-blur-[18px] backdrop-saturate-[1.8] max-[520px]:flex-wrap max-[520px]:items-stretch">
-        {problem && <span className="mr-auto self-center text-[11.5px] text-gold-dark max-[520px]:mr-0 max-[520px]:w-full" role="status">{problem}</span>}
+        {problem && <span className="mr-auto self-center text-[11px] text-gold-dark max-[520px]:mr-0 max-[520px]:w-full" role="status">{problem}</span>}
         {!editing && <button type="button" className={cx(btnSecondary, '!h-[38px] !rounded-[9px] !px-4 max-[520px]:flex-1')} disabled={!complete || saving} onClick={saveNext}>Save & add next</button>}
         <button className={cx(btnPrimary, '!h-[38px] !rounded-[9px] !px-4 max-[520px]:flex-1')} disabled={!complete || saving}><UploadSimple /> {saving ? 'Saving…' : editing ? 'Save changes' : 'Save product'}</button>
       </footer>

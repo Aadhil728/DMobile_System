@@ -2,7 +2,7 @@ import React from 'react';
 import { CaretDown, CaretLeft, CaretRight, MagnifyingGlass, X } from '@phosphor-icons/react';
 import { cx } from '../ui';
 
-const control = 'h-9 rounded-[10px] border border-line bg-white text-[12px] text-ink outline-none transition focus-within:border-gold focus-within:bg-white';
+const control = 'h-9 rounded-[10px] border border-line bg-white text-[13px] text-ink outline-none transition focus-within:border-gold focus-within:bg-white';
 
 export function Toolbar({ children }) {
   return <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3.5 max-[720px]:grid max-[720px]:grid-cols-3 max-[720px]:gap-2 max-[720px]:px-3.5">{children}</div>;
@@ -19,7 +19,7 @@ export function SearchBox({ value, onChange, onClear, placeholder }) {
 export function FilterSelect({ icon, className = '', children, ...props }) {
   return <div className={cx('relative min-w-0', className)}>
     {icon && <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted [&_svg]:size-3.5">{icon}</span>}
-    <select className={cx(control, 'w-full appearance-none pr-7 focus:border-gold focus:bg-white max-[720px]:!text-[13px]', icon ? 'pl-8' : 'pl-3')} {...props}>{children}</select>
+    <select className={cx(control, 'w-full appearance-none pr-7 focus:border-gold focus:bg-white', icon ? 'pl-8' : 'pl-3')} {...props}>{children}</select>
     <CaretDown weight="bold" className="pointer-events-none absolute right-2.5 top-1/2 size-3 -translate-y-1/2 text-ink" />
   </div>;
 }
@@ -35,12 +35,12 @@ export function Pagination({ total, page, pageCount, pageSize, onPage, onPageSiz
   return <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-ink/[.08] px-5 py-3 text-[12px] text-[#6b6665] max-[720px]:px-3.5 max-[720px]:text-[11px]">
     <span>Showing {from}-{Math.min(page * pageSize, total)} of {total}</span>
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 max-[720px]:gap-x-4">
-    <div className="flex items-center gap-2"><span>Rows per page</span>
-      <select value={pageSize} onChange={event => onPageSize(Number(event.target.value))} className="h-8 rounded-lg border border-line bg-white px-2 text-[12px] text-ink outline-none focus:border-gold">{sizes.map(size => <option key={size} value={size}>{size}</option>)}</select>
+    <div className="flex items-center gap-2"><span className="max-[720px]:hidden">Rows per page</span>
+      <select aria-label="Rows per page" value={pageSize} onChange={event => onPageSize(Number(event.target.value))} className="h-8 rounded-lg border border-line bg-white px-2 text-[12px] text-ink outline-none focus:border-gold">{sizes.map(size => <option key={size} value={size}>{size}</option>)}</select>
     </div>
     <div className="flex items-center gap-2.5">
       <button className={pageBtn} disabled={page === 1} onClick={() => onPage(page - 1)} aria-label="Previous page"><CaretLeft /></button>
-      <span>Page <b className="text-ink">{page}</b> of {pageCount}</span>
+      <span><span className="max-[720px]:hidden">Page </span><b className="font-normal text-ink">{page}</b><span className="max-[720px]:hidden"> of </span><span className="min-[721px]:hidden"> / </span>{pageCount}</span>
       <button className={pageBtn} disabled={page === pageCount} onClick={() => onPage(page + 1)} aria-label="Next page"><CaretRight /></button>
     </div>
     </div>

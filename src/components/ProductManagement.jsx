@@ -72,14 +72,14 @@ export default function ProductManagement({ products, onAdd, onEdit, onRemove })
       <button type="button" onClick={() => onEdit(product)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label={`Edit ${product.name}`}>
         <Thumb size={38} src={product.imageUrl} name={product.name} accessory={isAccessory(product)} />
         <span className="flex min-w-0 flex-col">
-          <b className="truncate text-[12.5px] font-medium leading-[17px]">{product.name}</b>
-          <small className="truncate text-[10.5px] leading-[15px] text-muted">{sub}</small>
+          <b className="truncate text-[12px] font-medium leading-[17px]">{product.name}</b>
+          <small className="truncate text-[11px] leading-[15px] text-muted">{sub}</small>
           <small className="truncate text-[10px] leading-[14px] tabular-nums text-[#8b8887]">{product.code}</small>
         </span>
       </button>
       <span className="flex shrink-0 flex-col items-end gap-1">
         <StockPill low={stockState(product, limit) === 'low' || product.stock <= limit}>{product.stock} left</StockPill>
-        <b className="text-[11.5px] font-medium tabular-nums">{product.priceMax > product.price ? 'From ' : ''}{money.format(product.price)}</b>
+        <b className="text-[11px] font-medium tabular-nums">{product.priceMax > product.price ? 'From ' : ''}{money.format(product.price)}</b>
       </span>
       <span className="flex shrink-0 flex-col gap-1">
         <button className={cx(iconAction, '!size-7')} onClick={() => onEdit(product)} aria-label={`Edit ${product.name}`} title="Edit"><PencilSimple /></button>
@@ -90,7 +90,7 @@ export default function ProductManagement({ products, onAdd, onEdit, onRemove })
 
   return <Page>
     <PageHeader eyebrow="Inventory management" title="Product management" text="Create products, manage pricing, and track barcode or IMEI stock.">
-      <button className={btnPrimary} onClick={onAdd}><Plus weight="bold" /> Add product</button>
+      <button className={btnPrimary} onClick={onAdd} aria-label="Add product" title="Add product"><Plus weight="bold" /> <span className="max-[720px]:hidden">Add product</span></button>
     </PageHeader>
     <KpiGrid cols={3}>
       <Kpi label="Products" value={products.length} note="Active items" icon={<Package />} />

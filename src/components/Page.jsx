@@ -16,9 +16,9 @@ export function PageHeader({ eyebrow: kicker, title, text, children }) {
       {text && <p className={cx(muted, 'max-[720px]:hidden')}>{text}</p>}
     </div>
     <div className="flex shrink-0 items-center gap-2.5 max-[720px]:gap-2 max-[720px]:pt-1">
-      {children && <div className="flex flex-wrap justify-end gap-2.5 max-[720px]:gap-2 max-[720px]:[&>*]:!min-h-0 max-[720px]:[&>*]:!rounded-full max-[720px]:[&>*]:!px-3 max-[720px]:[&>*]:!py-[7px]">{children}</div>}
+      {children && <div className="flex flex-wrap justify-end gap-2.5 max-[720px]:gap-2 max-[720px]:[&>*]:!min-h-0 max-[720px]:[&>*]:!rounded-full max-[720px]:[&>*]:!size-9 max-[720px]:[&>*]:!gap-0 max-[720px]:[&>*]:!p-0">{children}</div>}
     </div>
-    {text && <p className={cx(muted, 'hidden w-full max-[720px]:block max-[720px]:text-[11.5px] max-[720px]:leading-[17px]')}>{text}</p>}
+    {text && <p className={cx(muted, 'hidden w-full max-[720px]:block max-[720px]:text-[11px] max-[720px]:leading-[17px]')}>{text}</p>}
   </header>;
 }
 
@@ -30,7 +30,7 @@ export function KpiGrid({ cols = 4, className = '', children, ...props }) {
 export function Kpi({ label, value, note, icon, alert }) {
   return <article className="flex min-h-[118px] justify-between rounded-[14px] border border-line bg-white p-[17px] max-[720px]:min-h-0 max-[720px]:rounded-xl max-[720px]:p-3">
     <div className="flex flex-col">
-      <span className="text-[9px] font-bold uppercase leading-3 tracking-[.06em] text-muted max-[720px]:text-[8.5px]">{label}</span>
+      <span className="text-[9px] font-bold uppercase leading-3 tracking-[.06em] text-muted max-[720px]:text-[9px]">{label}</span>
       <b className="mb-1 mt-2 text-[19px] font-bold leading-[26px] whitespace-nowrap max-[720px]:mt-1.5 max-[720px]:text-[16px] max-[720px]:leading-[22px]">{value}</b>
       <small className="text-[11px] text-muted max-[720px]:text-[10px] max-[720px]:leading-[14px]">{note}</small>
     </div>

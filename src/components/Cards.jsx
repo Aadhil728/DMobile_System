@@ -9,13 +9,13 @@ export function StatGrid({ className = '', ...props }) {
 export function StatCard({ label, value, note, icon, delta, warn, valueClass = 'text-[21px]' }) {
   return <article className={cx('relative flex flex-col gap-2 overflow-hidden rounded-[14px] border border-line bg-white px-[18px] py-4 max-[720px]:gap-1 max-[720px]:rounded-xl max-[720px]:px-3 max-[720px]:py-2.5 transition duration-200 hover:-translate-y-px hover:shadow-[0_10px_28px_rgba(31,27,24,.08)]', warn && "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[#e8833a] before:content-['']")}>
     <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[.06em] text-muted"><span>{label}</span><i className="grid size-8 place-items-center max-[720px]:hidden rounded-lg bg-soft not-italic text-ink [&_svg]:size-4">{icon}</i></div>
-    <b className={cx('whitespace-nowrap font-bold tracking-[-.5px] max-[720px]:!text-[15px]', valueClass)}>{value}</b>
+    <b className={cx('whitespace-nowrap font-bold tracking-[-.5px] max-[720px]:!text-[16px]', valueClass)}>{value}</b>
     <div className="flex items-center gap-2 text-[11px] text-muted max-[720px]:text-[10px]">{delta}<small>{note}</small></div>
   </article>;
 }
 
 export function Delta({ current, previous, className = '' }) {
-  const pill = 'inline-flex items-center gap-0.5 whitespace-nowrap rounded-full px-2 py-[3px] text-[10.5px] font-bold [&_svg]:size-3';
+  const pill = 'inline-flex items-center gap-0.5 whitespace-nowrap rounded-full px-2 py-[3px] text-[11px] font-bold [&_svg]:size-3';
   if (!previous) return <span className={cx(pill, 'bg-soft text-muted', className)}>New</span>;
   const change = (current - previous) / previous * 100;
   const up = change >= 0;
@@ -34,7 +34,7 @@ export function CardHead({ title, text, children }) {
 }
 
 export function LinkButton({ className = '', ...props }) {
-  return <button className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-[11.5px] font-bold text-gold-dark transition hover:bg-soft', className)} {...props} />;
+  return <button className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-[11px] font-bold text-gold-dark transition hover:bg-soft', className)} {...props} />;
 }
 
 export function Bar({ width, color = 'var(--color-ink)', className = '' }) {

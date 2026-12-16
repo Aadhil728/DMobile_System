@@ -13,7 +13,7 @@ const TONES = {
   Received: 'bg-[#eee9ff]/50 text-[#51407a]',
 };
 const tone = status => TONES[status] || 'bg-[#eee]/50 text-[#454545]';
-const chip = 'inline-flex items-center whitespace-nowrap rounded-full text-[9.5px] font-semibold uppercase tracking-[.04em]';
+const chip = 'inline-flex items-center whitespace-nowrap rounded-full text-[10px] font-semibold uppercase tracking-[.04em]';
 const ITEM_HEIGHT = 32;
 
 /** Coloured status pill that opens a menu to change the status in place. */

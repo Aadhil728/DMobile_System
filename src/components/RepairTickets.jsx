@@ -35,7 +35,7 @@ export default function RepairTickets({ repairs, onAdd, onEdit, onStatus, onRemo
 
   return <Page>
     <PageHeader eyebrow="Service workshop" title="Repair tickets" text="Track every device from check-in and diagnosis to customer collection.">
-      <button className={btnPrimary} onClick={onAdd}><Plus weight="bold" /> New repair</button>
+      <button className={btnPrimary} onClick={onAdd} aria-label="New repair" title="New repair"><Plus weight="bold" /> <span className="max-[720px]:hidden">New repair</span></button>
     </PageHeader>
     <KpiGrid aria-label="Repair summary">
       <Kpi label="Open tickets" value={active.length} note="Currently on the repair bench" icon={<Wrench />} />
@@ -48,14 +48,14 @@ export default function RepairTickets({ repairs, onAdd, onEdit, onStatus, onRemo
           <button type="button" onClick={() => onEdit(repair)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label={`Edit #REP-${repair.id}`}>
             <Thumb size={38} name={repair.device} />
             <span className="flex min-w-0 flex-col">
-              <b className="truncate text-[12.5px] font-medium leading-[17px]">{repair.device}</b>
-              <small className="truncate text-[10.5px] leading-[15px] text-muted">#REP-{repair.id} · {repair.customer}</small>
+              <b className="truncate text-[12px] font-medium leading-[17px]">{repair.device}</b>
+              <small className="truncate text-[11px] leading-[15px] text-muted">#REP-{repair.id} · {repair.customer}</small>
               <small className="truncate text-[10px] leading-[14px] text-[#8b8887]">{repair.service} · due {day(repair.due)}</small>
             </span>
           </button>
           <span className="flex shrink-0 flex-col items-end gap-1">
             <StatusSelect value={repair.status} options={REPAIR_FLOW} ariaLabel={`Status for #REP-${repair.id}`} onChange={next => onStatus(repair, next)} />
-            <b className="text-[11.5px] font-medium tabular-nums">{money.format(repair.fee)}</b>
+            <b className="text-[11px] font-medium tabular-nums">{money.format(repair.fee)}</b>
           </span>
           <span className="flex shrink-0 flex-col gap-1">
             <button className={cx(iconAction, '!size-7')} onClick={() => onEdit(repair)} aria-label={`Edit #REP-${repair.id}`} title="Edit"><PencilSimple /></button>
@@ -73,7 +73,7 @@ export default function RepairTickets({ repairs, onAdd, onEdit, onStatus, onRemo
         footer={<Pagination total={filtered.length} page={currentPage} pageCount={pageCount} pageSize={pageSize} onPage={setPage} onPageSize={size => { setPageSize(size); setPage(1); }} />}
         empty={visible.length === 0 ? <Empty icon={<Wrench size={28} />} title="No repair tickets found" text="Change the filters or create a new repair ticket." /> : null}>
         {visible.map(repair => <Tr key={repair.id}>
-          <Td><b className="block whitespace-nowrap text-[11px] font-normal">#REP-{repair.id}</b><small className={cx('block w-max text-[8px] font-bold uppercase tracking-[.06em]', PRIORITY[repair.priority.toLowerCase()])}>{repair.priority}</small></Td>
+          <Td><b className="block whitespace-nowrap text-[11px] font-normal">#REP-{repair.id}</b><small className={cx('block w-max text-[9px] font-bold uppercase tracking-[.06em]', PRIORITY[repair.priority.toLowerCase()])}>{repair.priority}</small></Td>
           <Td><CellCopy title={repair.customer} sub={repair.phone} /></Td>
           <Td><CellProduct><Thumb name={repair.device} /><CellCopy title={repair.device} sub={`${repair.service} · ${repair.imei}`} /></CellProduct></Td>
           <Td>{repair.technician}</Td>

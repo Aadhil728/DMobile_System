@@ -94,7 +94,7 @@ export default function DatePicker({
     className={cx('relative font-normal text-ink', className || 'w-full')}
     onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}
   >
-    <button type="button" className={cx('flex h-[34px] w-full items-center gap-2 rounded-lg border px-2.5 text-left text-[12px] font-normal text-ink transition disabled:opacity-60', open ? 'border-gold bg-white' : 'border-line bg-white hover:border-[#aaa6a4] hover:bg-white')} onClick={toggle} aria-label={ariaLabel} aria-haspopup="dialog" aria-expanded={open} disabled={disabled}>
+    <button type="button" className={cx('flex h-[34px] w-full items-center gap-2 rounded-lg border px-2.5 text-left text-[13px] font-normal text-ink transition disabled:opacity-60', open ? 'border-gold bg-white' : 'border-line bg-white hover:border-[#aaa6a4] hover:bg-white')} onClick={toggle} aria-label={ariaLabel} aria-haspopup="dialog" aria-expanded={open} disabled={disabled}>
       <CalendarBlank className={cx('size-4 shrink-0', open ? 'text-gold' : 'text-muted')} />
       <span className={selected ? '' : 'text-[#8b8887]'}>{selected ? formatDate(selected) : placeholder}</span>
     </button>

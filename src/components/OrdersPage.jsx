@@ -16,7 +16,7 @@ export const STATUS = {
   completed: ['Completed', 'bg-[#eee]/70 text-[#333]'],
   cancelled: ['Cancelled', 'bg-[#ffd9d4]/60 text-[#8a1111]'],
 };
-const Pill = ({ status }) => <span className={cx('inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[.04em]', STATUS[status][1])}>{STATUS[status][0]}</span>;
+const Pill = ({ status }) => <span className={cx('inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.04em]', STATUS[status][1])}>{STATUS[status][0]}</span>;
 const when = value => new Date(value).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 const TABS = [['active', 'Open'], ['new', 'New'], ['confirmed', 'Confirmed'], ['ready', 'Ready'], ['completed', 'Completed'], ['cancelled', 'Cancelled'], ['all', 'All']];
 const OPEN = ['new', 'confirmed', 'ready'];
@@ -39,7 +39,7 @@ function OrderDetail({ order, shopName, canEdit, onClose, onEdit, onStatus, onPa
         <button className={iconBtn} onClick={onClose} aria-label="Close"><X /></button>
       </header>
       <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-5">
-        <section className="grid grid-cols-2 gap-3 text-[12.5px] max-[520px]:grid-cols-1">
+        <section className="grid grid-cols-2 gap-3 text-[12px] max-[520px]:grid-cols-1">
           <div><span className="text-[11px] text-muted">Customer</span><b className="block font-normal">{order.customer}</b><a className="text-[12px] text-gold-dark underline-offset-2 hover:underline" href={message} target="_blank" rel="noreferrer">{order.phone}</a></div>
           <div><span className="text-[11px] text-muted">{order.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'}</span><b className="block font-normal">{order.fulfilment === 'delivery' ? order.address || '-' : 'Collect from the shop'}</b>{order.fulfilment === 'delivery' && order.deliveryFee > 0 && <span className="text-[12px] text-muted">Delivery fee {money.format(order.deliveryFee)} (collected separately)</span>}</div>
           {order.notes && <div className="col-span-2 max-[520px]:col-span-1"><span className="text-[11px] text-muted">Notes</span><p>{order.notes}</p></div>}
@@ -49,8 +49,8 @@ function OrderDetail({ order, shopName, canEdit, onClose, onEdit, onStatus, onPa
         <section className="rounded-[10px] border border-line">
           {order.items.map(item => <div key={item.id} className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-[#efecec] px-3 py-2.5 last:border-b-0">
             <Thumb src={item.imageUrl} name={item.name} />
-            <span className="flex min-w-0 flex-col"><b className="truncate text-[12.5px] font-normal">{item.name}</b><small className="truncate text-[11px] text-muted">{item.label ? `${item.label} · ` : ''}{item.qty} × {money.format(item.price)}{item.tracked ? ' · IMEI picked at the POS' : ''}</small></span>
-            <strong className="text-[12.5px] font-normal tabular-nums">{money.format(item.price * item.qty)}</strong>
+            <span className="flex min-w-0 flex-col"><b className="truncate text-[12px] font-normal">{item.name}</b><small className="truncate text-[11px] text-muted">{item.label ? `${item.label} · ` : ''}{item.qty} × {money.format(item.price)}{item.tracked ? ' · IMEI picked at the POS' : ''}</small></span>
+            <strong className="text-[12px] font-normal tabular-nums">{money.format(item.price * item.qty)}</strong>
           </div>)}
           <div className="flex items-center justify-between rounded-b-[10px] bg-soft px-3 py-2.5 text-[12px]"><span className="text-muted">Items total{order.status === 'confirmed' || order.status === 'ready' ? ' · stock is reserved' : ''}</span><b className="text-[15px] tabular-nums">{money.format(order.subtotal)}</b></div>
         </section>
@@ -100,7 +100,7 @@ export default function OrdersPage({ orders, shop, canEdit, onNew, onEdit, onSta
 
   return <Page>
     <PageHeader eyebrow="Orders" title="WhatsApp orders" text="Orders from chats and your online shop. Confirmed orders keep their stock aside until paid at the POS.">
-      <button className={btnPrimary} onClick={onNew}><Plus weight="bold" /> Log an order</button>
+      <button className={btnPrimary} onClick={onNew} aria-label="Log an order" title="Log an order"><Plus weight="bold" /> <span className="max-[720px]:hidden">Log an order</span></button>
     </PageHeader>
 
     <KpiGrid>
@@ -114,9 +114,9 @@ export default function OrdersPage({ orders, shop, canEdit, onNew, onEdit, onSta
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-soft"><LinkIcon size={17} /></span>
       <div className="min-w-0 flex-1"><b className="block text-[13px] font-normal">Your online shop</b><span className="block truncate text-[12px] text-muted">{link}</span></div>
       <div className="flex flex-wrap gap-2">
-        <button className={btnSecondary} onClick={copy}><Copy /> Copy link</button>
-        <a className={btnSecondary} href={link} target="_blank" rel="noreferrer">Open</a>
-        <a className={btnSecondary} href={`https://wa.me/?text=${encodeURIComponent(`Order from ${shop.name} here: ${link}`)}`} target="_blank" rel="noreferrer"><WhatsappLogo size={16} className="text-[#1f9d55]" /> Share</a>
+        <button className={btnSecondary} onClick={copy} aria-label="Copy link" title="Copy link"><Copy /> <span className="max-[720px]:hidden">Copy link</span></button>
+        <a className={btnSecondary} href={link} target="_blank" rel="noreferrer" aria-label="Open shop" title="Open shop"><LinkIcon /> <span className="max-[720px]:hidden">Open</span></a>
+        <a className={btnSecondary} href={`https://wa.me/?text=${encodeURIComponent(`Order from ${shop.name} here: ${link}`)}`} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp" title="Share on WhatsApp"><WhatsappLogo size={16} className="text-[#1f9d55]" /> <span className="max-[720px]:hidden">Share</span></a>
       </div>
     </section>
 
@@ -125,14 +125,14 @@ export default function OrdersPage({ orders, shop, canEdit, onNew, onEdit, onSta
           <button type="button" onClick={() => setDetailId(order.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label={`Open #WA-${order.number}`}>
             <Thumb size={38} src={order.items[0]?.imageUrl} name={order.items[0]?.name} />
             <span className="flex min-w-0 flex-col">
-              <b className="truncate text-[12.5px] font-medium leading-[17px]">#WA-{order.number} <span className="font-normal text-muted">· {order.customer}</span></b>
-              <small className="truncate text-[10.5px] leading-[15px] text-muted">{order.items[0]?.name || '-'}{order.items.length > 1 ? ` +${order.items.length - 1} more` : ''}</small>
+              <b className="truncate text-[12px] font-medium leading-[17px]">#WA-{order.number} <span className="font-normal text-muted">· {order.customer}</span></b>
+              <small className="truncate text-[11px] leading-[15px] text-muted">{order.items[0]?.name || '-'}{order.items.length > 1 ? ` +${order.items.length - 1} more` : ''}</small>
               <small className="text-[10px] leading-[14px] text-[#8b8887]">{order.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'} · {when(order.createdAt)}</small>
             </span>
           </button>
           <span className="flex shrink-0 flex-col items-end gap-1">
             <Pill status={order.status} />
-            <b className="text-[11.5px] font-medium tabular-nums">{money.format(order.subtotal)}</b>
+            <b className="text-[11px] font-medium tabular-nums">{money.format(order.subtotal)}</b>
           </span>
           <a className={cx(iconAction, '!size-7')} href={waLink(order.phone, orderMessage(order, shop.name, money))} target="_blank" rel="noreferrer" aria-label={`Message ${order.customer} on WhatsApp`} title="Message on WhatsApp"><WhatsappLogo className="text-[#1f9d55]" /></a>
         </li>)}</ul> : null} columns={[{ key: 'order', label: 'Order' }, { key: 'customer', label: 'Customer' }, { key: 'items', label: 'Items' }, { key: 'type', label: 'Type' }, { key: 'total', label: 'Total', align: 'right' }, { key: 'status', label: 'Status' }, { key: 'actions', label: 'Actions', align: 'right' }]}
@@ -145,14 +145,14 @@ export default function OrdersPage({ orders, shop, canEdit, onNew, onEdit, onSta
         footer={<Pagination total={filtered.length} page={currentPage} pageCount={pageCount} pageSize={pageSize} onPage={setPage} onPageSize={size => { setPageSize(size); setPage(1); }} />}
         empty={visible.length === 0 ? <Empty icon={<WhatsappLogo size={28} />} title="No orders here" text={tab === 'active' ? 'New orders from chats or your order link will appear here.' : 'Try another tab or search.'} /> : null}>
         {visible.map(order => <Tr key={order.id} className="cursor-pointer" onClick={e => { if (!e.target.closest('button, a')) setDetailId(order.id); }}>
-          <Td><b className="block whitespace-nowrap text-[11px] font-normal">#WA-{order.number}</b><small className="block text-[10.5px] text-muted">{when(order.createdAt)}</small></Td>
+          <Td><b className="block whitespace-nowrap text-[11px] font-normal">#WA-{order.number}</b><small className="block text-[11px] text-muted">{when(order.createdAt)}</small></Td>
           <Td><CellCopy title={order.customer} sub={order.phone} /></Td>
           <Td><div className="flex items-center gap-2"><div className="flex -space-x-2">{order.items.slice(0, 3).map(item => <Thumb key={item.id} size={28} src={item.imageUrl} name={item.name} />)}</div><CellCopy title={order.items[0]?.name || '-'} sub={`${order.items.reduce((sum, item) => sum + item.qty, 0)} item${order.items.reduce((sum, item) => sum + item.qty, 0) === 1 ? '' : 's'}${order.items.length > 1 ? ` · +${order.items.length - 1} more` : ''}`} /></div></Td>
           <Td><span className="inline-flex items-center gap-1.5 text-[12px]">{order.fulfilment === 'delivery' ? <><Truck size={14} /> Delivery</> : <><Storefront size={14} /> Pickup</>}</span></Td>
           <Td right>{money.format(order.subtotal)}</Td>
           <Td><Pill status={order.status} /></Td>
           <Td right><RowActions>
-            {NEXT[order.status] && <button className="h-8 whitespace-nowrap rounded-lg bg-ink px-3 text-[11.5px] text-white transition hover:bg-[#292b2e] active:scale-95" onClick={() => NEXT[order.status][1] === 'pay' ? onPay(order) : act(order, NEXT[order.status][1])}>{SHORT[nextLabel(order)] || nextLabel(order)}</button>}
+            {NEXT[order.status] && <button className="h-8 whitespace-nowrap rounded-lg bg-ink px-3 text-[11px] text-white transition hover:bg-[#292b2e] active:scale-95" onClick={() => NEXT[order.status][1] === 'pay' ? onPay(order) : act(order, NEXT[order.status][1])}>{SHORT[nextLabel(order)] || nextLabel(order)}</button>}
             <a className={iconAction} href={waLink(order.phone, orderMessage(order, shop.name, money))} target="_blank" rel="noreferrer" aria-label={`Message ${order.customer} on WhatsApp`} title="Message on WhatsApp"><WhatsappLogo className="text-[#1f9d55]" /></a>
             <button className={iconAction} onClick={() => setDetailId(order.id)} aria-label={`Open #WA-${order.number}`} title="View details"><Eye /></button>
           </RowActions></Td>

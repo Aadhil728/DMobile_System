@@ -57,7 +57,7 @@ export default function RefundDialog({ sale, onClose, onDone }) {
           <div className="mb-1.5 flex items-center justify-between"><span className="text-[11px] font-bold uppercase tracking-[.08em] text-muted">Items</span><button type="button" onClick={all} className="text-[12px] font-medium text-gold-dark hover:underline">Return everything left</button></div>
           <ul className="overflow-hidden rounded-[10px] border border-line">
             {lines.map(line => <li key={line.itemId} className={cx('flex items-center gap-3 border-b border-line px-3 py-2.5 last:border-b-0', line.left === 0 && 'bg-soft opacity-60')}>
-              <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-[12.5px] font-normal">{line.name}</b>
+              <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-[12px] font-normal">{line.name}</b>
                 <small className="truncate text-[11px] text-muted">{line.label ? `${line.label} · ` : ''}{money.format(line.price)} each · sold {line.qty}{line.returned ? ` · ${line.returned} already returned` : ''}</small></span>
               {line.left === 0 ? <small className="text-[11px] text-muted">Fully returned</small>
                 : <span className="flex items-center overflow-hidden rounded-lg border border-line">
@@ -77,11 +77,11 @@ export default function RefundDialog({ sale, onClose, onDone }) {
           {reasonKind === 'Other' && <label className={cx(fieldLabel, 'col-span-2 max-[520px]:col-span-1')}>Describe the reason<input className={field} value={reasonText} onChange={event => setReasonText(event.target.value)} maxLength={300} placeholder="What happened?" autoFocus /></label>}
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-line px-3 py-2.5 text-[12.5px]">
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-line px-3 py-2.5 text-[12px]">
           <input type="checkbox" checked={restock} onChange={event => setRestock(event.target.checked)} className="mt-0.5 size-4 accent-[#111315]" />
-          <span><b className="font-medium">Put the items back in stock</b><small className="block text-[11.5px] text-muted">Untick for faulty or damaged items that cannot be resold.</small></span>
+          <span><b className="font-medium">Put the items back in stock</b><small className="block text-[11px] text-muted">Untick for faulty or damaged items that cannot be resold.</small></span>
         </label>
-        {error && <p className="rounded-lg bg-[#ffe9e5] px-3 py-2.5 text-[12.5px] text-[#8a1111]" role="alert">{error}</p>}
+        {error && <p className="rounded-lg bg-[#ffe9e5] px-3 py-2.5 text-[12px] text-[#8a1111]" role="alert">{error}</p>}
       </div>
 
       <footer className="flex items-center justify-between gap-3 border-t border-line bg-soft/60 px-5 py-3.5">

@@ -112,7 +112,7 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
   const noData = <Empty icon={<Receipt size={28} />} title="No sales found" text="Try another date range or clear the filters." />;
   return <Page className="!gap-4">
     <PageHeader eyebrow="Reports" title="Sales & reports" text="Every completed sale is recorded here. Review orders, reprint receipts and export reports.">
-      <button className={btnSecondary} onClick={exportCsv}><DownloadSimple weight="bold" /> Export CSV</button>
+      <button className={btnSecondary} onClick={exportCsv} aria-label="Export CSV" title="Export CSV"><DownloadSimple weight="bold" /> <span className="max-[720px]:hidden">Export CSV</span></button>
     </PageHeader>
 
     <StatGrid aria-label="Sales summary">
@@ -131,7 +131,7 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
       <Toolbar>
         <SearchBox value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} onClear={() => setSearch('')} placeholder="Search order no, customer, product or IMEI" />
         <FilterSelect icon={<FunnelSimple />} value={preset} onChange={event => { setPreset(event.target.value); setPage(1); }} aria-label="Date range">{PRESETS.map(item => <option key={item}>{item}</option>)}</FilterSelect>
-        {preset === 'Custom range' && <div className="inline-flex items-center gap-2 text-[11.5px] text-muted"><DatePicker className="w-40" value={custom.from} max={custom.to || undefined} onChange={event => setCustom(current => ({ ...current, from: event.target.value }))} ariaLabel="From date" placeholder="From" /><span>to</span><DatePicker className="w-40" value={custom.to} min={custom.from || undefined} onChange={event => setCustom(current => ({ ...current, to: event.target.value }))} ariaLabel="To date" placeholder="To" /></div>}
+        {preset === 'Custom range' && <div className="inline-flex items-center gap-2 text-[11px] text-muted"><DatePicker className="w-40" value={custom.from} max={custom.to || undefined} onChange={event => setCustom(current => ({ ...current, from: event.target.value }))} ariaLabel="From date" placeholder="From" /><span>to</span><DatePicker className="w-40" value={custom.to} min={custom.from || undefined} onChange={event => setCustom(current => ({ ...current, to: event.target.value }))} ariaLabel="To date" placeholder="To" /></div>}
         <FilterSelect value={method} onChange={event => { setMethod(event.target.value); setPage(1); }} aria-label="Payment method"><option>All payments</option><option>Card</option><option>Cash</option><option>Split</option></FilterSelect>
         {filtersActive && <ResetButton onClick={reset} />}
       </Toolbar>
@@ -141,14 +141,14 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
       : state === 'error' ? <Empty title="Could not load sales" text="Check that the API server is running and change the date range to retry." />
       : view === 'orders' ? <DataTable label="Sales orders" minWidth={1000} cards={visible.length ? <ul className="flex flex-col border-t border-ink/[.08]">{visible.map(sale => { const time = new Date(sale.time); const first = sale.items[0]; return <li key={sale.id} className="flex items-center gap-2.5 border-b border-ink/[.07] px-3.5 py-2.5 last:border-b-0">
           <button type="button" onClick={() => setSelected(sale)} className="flex min-w-0 flex-1 flex-col text-left" aria-label={`View receipt #DM-${sale.id}`}>
-            <b className="text-[12.5px] font-medium leading-[17px]">#DM-{sale.id} <span className="font-normal text-muted">· {sale.customer || 'Walk-in'}</span></b>
-            <small className="truncate text-[10.5px] leading-[15px] text-muted">{first ? itemLabel(first) : '—'}{sale.items.length > 1 ? ` +${sale.items.length - 1} more` : ''}</small>
+            <b className="text-[12px] font-medium leading-[17px]">#DM-{sale.id} <span className="font-normal text-muted">· {sale.customer || 'Walk-in'}</span></b>
+            <small className="truncate text-[11px] leading-[15px] text-muted">{first ? itemLabel(first) : '—'}{sale.items.length > 1 ? ` +${sale.items.length - 1} more` : ''}</small>
             <small className="text-[10px] leading-[14px] text-[#8b8887]">{time.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, {time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · {unitsOf(sale)} {unitsOf(sale) === 1 ? 'item' : 'items'}</small>
           </button>
           <span className="flex shrink-0 flex-col items-end gap-1">
             <b className="text-[12px] font-medium tabular-nums">{money.format(sale.total)}</b>
             {sale.refunded > 0 && <small className="text-[10px] leading-3 text-[#9b3a12]">-{money.format(sale.refunded)} refunded</small>}
-            <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase [&_svg]:size-3', PAY[sale.method])}>{methodIcon[sale.method]}{sale.method}</span>
+            <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase [&_svg]:size-3', PAY[sale.method])}>{methodIcon[sale.method]}{sale.method}</span>
           </span>
           <button className={cx(iconAction, '!size-7')} onClick={() => setSelected(sale)} aria-label={`View receipt #DM-${sale.id}`} title="View receipt"><Eye /></button>
         </li>; })}</ul> : null} columns={[{ key: 'order', label: 'Order' }, { key: 'time', label: 'Date & time' }, { key: 'customer', label: 'Customer' }, { key: 'items', label: 'Items' }, { key: 'payment', label: 'Payment' }, { key: 'cashier', label: 'Cashier' }, { key: 'discount', label: 'Discount', align: 'right' }, { key: 'total', label: 'Total', align: 'right' }, { key: 'actions', label: '', align: 'right', width: 60 }]}
@@ -159,10 +159,10 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
           <Td><CellCopy title={time.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} sub={time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} /></Td>
           <Td>{sale.customer || <span className="text-[12px] text-muted">Walk-in</span>}</Td>
           <Td><CellCopy title={first ? itemLabel(first) : '—'} sub={`${unitsOf(sale)} ${unitsOf(sale) === 1 ? 'item' : 'items'}${sale.items.length > 1 ? ` · +${sale.items.length - 1} more line${sale.items.length > 2 ? 's' : ''}` : ''}`} /></Td>
-          <Td><span className={cx('inline-flex items-center gap-[5px] rounded-full px-2.5 py-1 text-[10.5px] font-bold [&_svg]:size-[13px]', PAY[sale.method])}>{methodIcon[sale.method]}{sale.method}</span></Td>
+          <Td><span className={cx('inline-flex items-center gap-[5px] rounded-full px-2.5 py-1 text-[11px] font-bold [&_svg]:size-[13px]', PAY[sale.method])}>{methodIcon[sale.method]}{sale.method}</span></Td>
           <Td>{sale.cashier || '—'}</Td>
           <Td right>{sale.discount > 0 ? `−${money.format(sale.discount)}` : '—'}</Td>
-          <Td right><b className="font-normal">{money.format(sale.total)}</b>{sale.refunded > 0 && <small className="block text-[10.5px] leading-4 text-[#9b3a12]">-{money.format(sale.refunded)} refunded</small>}</Td>
+          <Td right><b className="font-normal">{money.format(sale.total)}</b>{sale.refunded > 0 && <small className="block text-[11px] leading-4 text-[#9b3a12]">-{money.format(sale.refunded)} refunded</small>}</Td>
           <Td right><button className={iconAction} onClick={() => setSelected(sale)} aria-label={`View receipt #DM-${sale.id}`} title="View receipt"><Eye /></button></Td>
         </Tr>; })}
       </DataTable>

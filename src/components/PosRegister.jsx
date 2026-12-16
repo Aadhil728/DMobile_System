@@ -25,7 +25,7 @@ function UnitPicker({ variant, product, units, onPick, onClose }) {
     <Dialog role="dialog" aria-label={`Choose an IMEI for ${product.name}`} className="flex max-h-[calc(100dvh-32px)] w-[min(440px,100%)] flex-col gap-3 overflow-hidden rounded-[14px] p-[18px]">
       <header className="flex items-center gap-3">
         <Thumb size={44} src={variant.imageUrl || product.imageUrl} name={product.name} accessory={false} />
-        <div className="min-w-0 flex-1"><h3 className="text-[16px] font-bold">{product.name}</h3><p className="mt-0.5 text-[11.5px] text-muted">{variant.label ? `${variant.label} · ` : ''}{units.length} in stock - pick the exact phone</p></div>
+        <div className="min-w-0 flex-1"><h3 className="text-[16px] font-bold">{product.name}</h3><p className="mt-0.5 text-[11px] text-muted">{variant.label ? `${variant.label} · ` : ''}{units.length} in stock - pick the exact phone</p></div>
         <button className={iconBtn} onClick={onClose} aria-label="Close"><X /></button>
       </header>
       <label className={cx(fieldShell, 'h-10')}><MagnifyingGlass size={16} className="shrink-0 text-muted" /><input autoFocus value={filter} onChange={event => setFilter(event.target.value)} placeholder="Type the last digits of the IMEI" aria-label="Filter IMEIs" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#8b8887]" /></label>
@@ -226,12 +226,12 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
           <button onClick={() => setOrderOpen(true)} aria-label="Open current order" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-medium text-white shadow-sm transition active:scale-95 min-[861px]:hidden">
             <ShoppingBag size={16} /> Order <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white/20 px-1 text-[11px] tabular-nums">{units}</span>
           </button>
-          <button className={cx(btnSecondary, '!px-3 !py-2 !text-[11.5px] max-[860px]:!h-9 max-[860px]:!rounded-full max-[860px]:!px-3')} onClick={() => setHeldOpen(open => !open)} disabled={!held.length && !heldOpen} aria-label="Held sales">
+          <button className={cx(btnSecondary, '!px-3 !py-2 !text-[11px] max-[860px]:!h-9 max-[860px]:!rounded-full max-[860px]:!px-3')} onClick={() => setHeldOpen(open => !open)} disabled={!held.length && !heldOpen} aria-label="Held sales">
             <ClockCounterClockwise size={16} /> <span className="max-[860px]:hidden">Held sales</span> <span className="rounded-full bg-soft px-2 py-0.5 text-[10px] tabular-nums">{held.length}</span>
           </button>
           {heldOpen && <div className="absolute right-0 top-[calc(100%+6px)] z-30 w-[280px] origin-top-right animate-pop rounded-[10px] border border-[#cbc7c5] bg-white p-1.5 shadow-pop">
             {held.length === 0 ? <p className="p-2.5 text-[11px] text-muted">No held sales</p> : held.map(entry => <button key={entry.id} onClick={() => resume(entry)} className="flex w-full items-center justify-between gap-2.5 rounded-[7px] p-2 text-left transition hover:bg-soft">
-              <span className="flex flex-col"><b className="text-[11.5px]">{entry.items.reduce((sum, item) => sum + item.qty, 0)} items · {money.format(entry.items.reduce((sum, item) => sum + item.price * item.qty, 0))}</b><small className="text-[10px] text-muted">{entry.customer || 'Walk-in'} · {entry.time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></span>
+              <span className="flex flex-col"><b className="text-[11px]">{entry.items.reduce((sum, item) => sum + item.qty, 0)} items · {money.format(entry.items.reduce((sum, item) => sum + item.price * item.qty, 0))}</b><small className="text-[10px] text-muted">{entry.customer || 'Walk-in'} · {entry.time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></span>
               <i className="text-[10px] font-bold not-italic text-gold-dark">Resume</i>
             </button>)}
           </div>}
@@ -294,7 +294,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
       <header className="flex items-center justify-between px-5 pb-3 pt-[18px]">
         <div><p className={eyebrow}>New order</p><h2 className="mt-[3px] text-[17px] font-bold">Current sale</h2></div>
         <span className="flex items-center gap-1">
-          <button onClick={clear} disabled={!cart.length} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11.5px] font-normal text-danger transition enabled:hover:bg-[#ffdad5] disabled:cursor-not-allowed disabled:opacity-35"><Trash size={15} /> Clear</button>
+          <button onClick={clear} disabled={!cart.length} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-normal text-danger transition enabled:hover:bg-[#ffdad5] disabled:cursor-not-allowed disabled:opacity-35"><Trash size={15} /> Clear</button>
           <button onClick={() => setOrderOpen(false)} aria-label="Close order panel" className="grid size-8 place-items-center rounded-full border border-line bg-white transition hover:bg-soft min-[861px]:hidden"><X size={16} /></button>
         </span>
       </header>
@@ -312,7 +312,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
           ? <EmptyState icon={<ShoppingCart size={30} />} title="Sale is empty" text="Scan a barcode or tap a product to begin." />
           : cart.map(item => <article key={item.key || item.id} className="group relative grid grid-cols-[36px_minmax(0,1fr)_auto_auto] items-center gap-x-2.5 border-b border-[#efecec] px-5 py-2.5">
             <Thumb src={item.imageUrl} name={item.name} accessory={item.accessory} />
-            <span className="flex min-w-0 flex-col"><b className="truncate text-[12px]">{item.name}</b><small className="truncate text-[11px] text-muted">{item.label ? `${item.label} · ` : ''}{money.format(item.price)} each</small>{item.imei && <small className="truncate text-[10.5px] tabular-nums text-ink">IMEI {item.imei}</small>}</span>
+            <span className="flex min-w-0 flex-col"><b className="truncate text-[12px]">{item.name}</b><small className="truncate text-[11px] text-muted">{item.label ? `${item.label} · ` : ''}{money.format(item.price)} each</small>{item.imei && <small className="truncate text-[11px] tabular-nums text-ink">IMEI {item.imei}</small>}</span>
             {item.tracked ? <span className="rounded-md bg-soft px-2 py-1 text-[11px] text-muted">1 unit</span> : <div className="flex items-center overflow-hidden rounded-lg border border-line">
               <button onClick={() => changeQty(item, -1)} aria-label={`Decrease ${item.name}`} className="grid h-[30px] w-7 place-items-center bg-soft transition hover:bg-[#ebe7e5] active:scale-90"><Minus weight="bold" size={12} /></button>
               <span className="min-w-7 text-center text-[12px] font-normal tabular-nums">{item.qty}</span>
@@ -368,7 +368,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
       <Dialog role="dialog" aria-label={`Choose a variant of ${picker.name}`} className="flex max-h-[calc(100dvh-32px)] w-[min(520px,100%)] flex-col gap-3.5 overflow-auto rounded-[14px] p-[18px]">
         <header className="flex items-center gap-3">
           <Thumb size={44} src={picker.imageUrl} name={picker.name} accessory={isAccessory(picker)} />
-          <div className="min-w-0 flex-1"><h3 className="text-[16px] font-bold">{picker.name}</h3><p className="mt-0.5 text-[11.5px] text-muted">{picker.optionNames.join(' · ') || 'Choose an option'}</p></div>
+          <div className="min-w-0 flex-1"><h3 className="text-[16px] font-bold">{picker.name}</h3><p className="mt-0.5 text-[11px] text-muted">{picker.optionNames.join(' · ') || 'Choose an option'}</p></div>
           <button className={iconBtn} onClick={() => setPicker(null)} aria-label="Close"><X /></button>
         </header>
         <div className="grid gap-2">

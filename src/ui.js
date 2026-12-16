@@ -13,7 +13,7 @@ export const iconAction = `grid size-8 place-items-center rounded-lg border bord
 export const iconActionDanger = `${iconAction} !text-danger hover:!bg-[#ffdad5]`;
 
 // text fields
-export const field = 'h-[34px] w-full min-w-0 rounded-lg border border-line bg-white px-2.5 text-[12px] font-normal text-ink outline-none transition placeholder:text-[#8b8887] focus:border-gold focus:bg-white disabled:opacity-60';
+export const field = 'h-[34px] w-full min-w-0 rounded-lg border border-line bg-white px-2.5 text-[13px] font-normal text-ink outline-none transition placeholder:text-[#8b8887] focus:border-gold focus:bg-white disabled:opacity-60';
 export const fieldLabel = 'flex flex-col gap-1 text-[11px] font-medium';
 // a bordered shell that holds an icon + bare input and shows the focus ring itself
 export const fieldShell = 'flex items-center gap-2 rounded-lg border border-line bg-white px-2.5 transition focus-within:border-gold focus-within:bg-white';

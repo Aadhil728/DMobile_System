@@ -65,10 +65,9 @@
   *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* iOS Safari zooms the page when a field under 16px gets focus - on touch screens keep fields at 16px. */
-@media (pointer: coarse) {
-  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
-}
+/* One text size for every field in the app (search, filters, numbers, notes). The viewport meta
+   (maximum-scale=1) stops iOS zooming the page when a field is focused. */
+input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 13px !important; }
 /* Installed app: respect the notch and home indicator. */
 @media (display-mode: standalone) {
   body { padding-top: env(safe-area-inset-top); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
