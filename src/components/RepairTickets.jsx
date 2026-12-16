@@ -44,7 +44,24 @@ export default function RepairTickets({ repairs, onAdd, onEdit, onStatus, onRemo
       <Kpi label="Open repair value" value={money.format(active.reduce((sum, item) => sum + item.fee, 0))} note="Estimated service fees" icon={<Money />} />
     </KpiGrid>
     <Panel title="Active repair bench" text="Search by ticket, customer, mobile number, device, or IMEI." count={`${filtered.length} tickets`}>
-      <DataTable label="Repair tickets" minWidth={1040} columns={[{ key: 'ticket', label: 'Ticket' }, { key: 'customer', label: 'Customer' }, { key: 'device', label: 'Device & service' }, { key: 'technician', label: 'Technician' }, { key: 'status', label: 'Status' }, { key: 'due', label: 'Due date' }, { key: 'fee', label: 'Fee', align: 'right' }, { key: 'action', label: 'Actions', align: 'right', width: 96 }]}
+      <DataTable label="Repair tickets" minWidth={1040} cards={visible.length ? <ul className="flex flex-col border-t border-ink/[.08]">{visible.map(repair => <li key={repair.id} className="flex items-center gap-2.5 border-b border-ink/[.07] px-3.5 py-2.5 last:border-b-0">
+          <button type="button" onClick={() => onEdit(repair)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label={`Edit #REP-${repair.id}`}>
+            <Thumb size={38} name={repair.device} />
+            <span className="flex min-w-0 flex-col">
+              <b className="truncate text-[12.5px] font-medium leading-[17px]">{repair.device}</b>
+              <small className="truncate text-[10.5px] leading-[15px] text-muted">#REP-{repair.id} · {repair.customer}</small>
+              <small className="truncate text-[10px] leading-[14px] text-[#8b8887]">{repair.service} · due {day(repair.due)}</small>
+            </span>
+          </button>
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <StatusSelect value={repair.status} options={REPAIR_FLOW} ariaLabel={`Status for #REP-${repair.id}`} onChange={next => onStatus(repair, next)} />
+            <b className="text-[11.5px] font-medium tabular-nums">{money.format(repair.fee)}</b>
+          </span>
+          <span className="flex shrink-0 flex-col gap-1">
+            <button className={cx(iconAction, '!size-7')} onClick={() => onEdit(repair)} aria-label={`Edit #REP-${repair.id}`} title="Edit"><PencilSimple /></button>
+            <button className={cx(iconActionDanger, '!size-7')} onClick={() => remove(repair)} aria-label={`Delete #REP-${repair.id}`} title="Delete"><Trash /></button>
+          </span>
+        </li>)}</ul> : null} columns={[{ key: 'ticket', label: 'Ticket' }, { key: 'customer', label: 'Customer' }, { key: 'device', label: 'Device & service' }, { key: 'technician', label: 'Technician' }, { key: 'status', label: 'Status' }, { key: 'due', label: 'Due date' }, { key: 'fee', label: 'Fee', align: 'right' }, { key: 'action', label: 'Actions', align: 'right', width: 96 }]}
         toolbar={<Toolbar>
           <SearchBox value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} onClear={() => { setSearch(''); setPage(1); }} placeholder="Search ticket, customer, device or IMEI" />
           <FilterSelect icon={<FunnelSimple />} value={status} onChange={update(setStatus)} aria-label="Filter by status"><option>All statuses</option>{[...new Set(repairs.map(item => item.status))].sort().map(item => <option key={item}>{item}</option>)}</FilterSelect>

@@ -121,10 +121,24 @@ export default function OrdersPage({ orders, shop, canEdit, onNew, onEdit, onSta
     </section>
 
     <Panel title="Orders" text="Click an order to see everything, message the customer or move it along." count={`${filtered.length} ${filtered.length === 1 ? 'order' : 'orders'}`}>
-      <DataTable label="WhatsApp orders" minWidth={900} columns={[{ key: 'order', label: 'Order' }, { key: 'customer', label: 'Customer' }, { key: 'items', label: 'Items' }, { key: 'type', label: 'Type' }, { key: 'total', label: 'Total', align: 'right' }, { key: 'status', label: 'Status' }, { key: 'actions', label: 'Actions', align: 'right' }]}
+      <DataTable label="WhatsApp orders" minWidth={900} cards={visible.length ? <ul className="flex flex-col border-t border-ink/[.08]">{visible.map(order => <li key={order.id} className="flex items-center gap-2.5 border-b border-ink/[.07] px-3.5 py-2.5 last:border-b-0">
+          <button type="button" onClick={() => setDetailId(order.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label={`Open #WA-${order.number}`}>
+            <Thumb size={38} src={order.items[0]?.imageUrl} name={order.items[0]?.name} />
+            <span className="flex min-w-0 flex-col">
+              <b className="truncate text-[12.5px] font-medium leading-[17px]">#WA-{order.number} <span className="font-normal text-muted">· {order.customer}</span></b>
+              <small className="truncate text-[10.5px] leading-[15px] text-muted">{order.items[0]?.name || '-'}{order.items.length > 1 ? ` +${order.items.length - 1} more` : ''}</small>
+              <small className="text-[10px] leading-[14px] text-[#8b8887]">{order.fulfilment === 'delivery' ? 'Delivery' : 'Pickup'} · {when(order.createdAt)}</small>
+            </span>
+          </button>
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <Pill status={order.status} />
+            <b className="text-[11.5px] font-medium tabular-nums">{money.format(order.subtotal)}</b>
+          </span>
+          <a className={cx(iconAction, '!size-7')} href={waLink(order.phone, orderMessage(order, shop.name, money))} target="_blank" rel="noreferrer" aria-label={`Message ${order.customer} on WhatsApp`} title="Message on WhatsApp"><WhatsappLogo className="text-[#1f9d55]" /></a>
+        </li>)}</ul> : null} columns={[{ key: 'order', label: 'Order' }, { key: 'customer', label: 'Customer' }, { key: 'items', label: 'Items' }, { key: 'type', label: 'Type' }, { key: 'total', label: 'Total', align: 'right' }, { key: 'status', label: 'Status' }, { key: 'actions', label: 'Actions', align: 'right' }]}
         toolbar={<Toolbar>
           <SearchBox value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} onClear={() => { setSearch(''); setPage(1); }} placeholder="Search order no, customer, phone or product" />
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Order status">
+          <div className="flex flex-wrap gap-1.5 max-[720px]:col-span-3 max-[720px]:flex-nowrap max-[720px]:overflow-x-auto max-[720px]:[scrollbar-width:none]" role="tablist" aria-label="Order status">
             {TABS.map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => { setTab(key); setPage(1); }} className={cx('rounded-full border px-3 py-[6px] text-[12px] transition active:scale-95', tab === key ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:bg-soft')}>{label}{key !== 'active' && key !== 'all' && counts[key] ? <span className="ml-1.5 opacity-70">{counts[key]}</span> : null}</button>)}
           </div>
         </Toolbar>}

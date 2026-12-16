@@ -139,7 +139,19 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
       {invalidRange ? <Empty icon={<Receipt size={28} />} title="Choose a valid date range" text="The start date must be on or before the end date." />
       : state === 'loading' ? <Empty icon={<span className="inline-block size-7 animate-spin-slow rounded-full border-[3px] border-[#e4e0de] border-t-ink" aria-hidden="true" />} title="" text="Loading sales…" />
       : state === 'error' ? <Empty title="Could not load sales" text="Check that the API server is running and change the date range to retry." />
-      : view === 'orders' ? <DataTable label="Sales orders" minWidth={1000} columns={[{ key: 'order', label: 'Order' }, { key: 'time', label: 'Date & time' }, { key: 'customer', label: 'Customer' }, { key: 'items', label: 'Items' }, { key: 'payment', label: 'Payment' }, { key: 'cashier', label: 'Cashier' }, { key: 'discount', label: 'Discount', align: 'right' }, { key: 'total', label: 'Total', align: 'right' }, { key: 'actions', label: '', align: 'right', width: 60 }]}
+      : view === 'orders' ? <DataTable label="Sales orders" minWidth={1000} cards={visible.length ? <ul className="flex flex-col border-t border-ink/[.08]">{visible.map(sale => { const time = new Date(sale.time); const first = sale.items[0]; return <li key={sale.id} className="flex items-center gap-2.5 border-b border-ink/[.07] px-3.5 py-2.5 last:border-b-0">
+          <button type="button" onClick={() => setSelected(sale)} className="flex min-w-0 flex-1 flex-col text-left" aria-label={`View receipt #DM-${sale.id}`}>
+            <b className="text-[12.5px] font-medium leading-[17px]">#DM-{sale.id} <span className="font-normal text-muted">· {sale.customer || 'Walk-in'}</span></b>
+            <small className="truncate text-[10.5px] leading-[15px] text-muted">{first ? itemLabel(first) : '—'}{sale.items.length > 1 ? ` +${sale.items.length - 1} more` : ''}</small>
+            <small className="text-[10px] leading-[14px] text-[#8b8887]">{time.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, {time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · {unitsOf(sale)} {unitsOf(sale) === 1 ? 'item' : 'items'}</small>
+          </button>
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <b className="text-[12px] font-medium tabular-nums">{money.format(sale.total)}</b>
+            {sale.refunded > 0 && <small className="text-[10px] leading-3 text-[#9b3a12]">-{money.format(sale.refunded)} refunded</small>}
+            <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase [&_svg]:size-3', PAY[sale.method])}>{methodIcon[sale.method]}{sale.method}</span>
+          </span>
+          <button className={cx(iconAction, '!size-7')} onClick={() => setSelected(sale)} aria-label={`View receipt #DM-${sale.id}`} title="View receipt"><Eye /></button>
+        </li>; })}</ul> : null} columns={[{ key: 'order', label: 'Order' }, { key: 'time', label: 'Date & time' }, { key: 'customer', label: 'Customer' }, { key: 'items', label: 'Items' }, { key: 'payment', label: 'Payment' }, { key: 'cashier', label: 'Cashier' }, { key: 'discount', label: 'Discount', align: 'right' }, { key: 'total', label: 'Total', align: 'right' }, { key: 'actions', label: '', align: 'right', width: 60 }]}
         footer={<Pagination sizes={[10, 25, 50]} total={filtered.length} page={currentPage} pageCount={pageCount} pageSize={pageSize} onPage={setPage} onPageSize={size => { setPageSize(size); setPage(1); }} />}
         empty={visible.length === 0 ? noData : null}>
         {visible.map(sale => { const time = new Date(sale.time); const first = sale.items[0]; return <Tr key={sale.id}>

@@ -65,17 +65,40 @@ export default function ProductManagement({ products, onAdd, onEdit, onRemove })
     return out;
   });
 
+  const cards = visible.length ? <ul className="flex flex-col border-t border-ink/[.08]">{visible.map(product => {
+    const multi = product.variants.length > 1;
+    const sub = `${multi ? `${product.variants.length} variants` : product.variants[0]?.label || product.condition || ''}${product.detail ? ` · ${product.detail}` : ''}`;
+    return <li key={product.id} className="flex items-center gap-2.5 border-b border-ink/[.07] px-3.5 py-2.5 last:border-b-0 active:bg-gold/[.05]">
+      <button type="button" onClick={() => onEdit(product)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-label={`Edit ${product.name}`}>
+        <Thumb size={38} src={product.imageUrl} name={product.name} accessory={isAccessory(product)} />
+        <span className="flex min-w-0 flex-col">
+          <b className="truncate text-[12.5px] font-medium leading-[17px]">{product.name}</b>
+          <small className="truncate text-[10.5px] leading-[15px] text-muted">{sub}</small>
+          <small className="truncate text-[10px] leading-[14px] tabular-nums text-[#8b8887]">{product.code}</small>
+        </span>
+      </button>
+      <span className="flex shrink-0 flex-col items-end gap-1">
+        <StockPill low={stockState(product, limit) === 'low' || product.stock <= limit}>{product.stock} left</StockPill>
+        <b className="text-[11.5px] font-medium tabular-nums">{product.priceMax > product.price ? 'From ' : ''}{money.format(product.price)}</b>
+      </span>
+      <span className="flex shrink-0 flex-col gap-1">
+        <button className={cx(iconAction, '!size-7')} onClick={() => onEdit(product)} aria-label={`Edit ${product.name}`} title="Edit"><PencilSimple /></button>
+        <button className={cx(iconActionDanger, '!size-7')} onClick={() => remove(product)} aria-label={`Remove ${product.name}`} title="Remove"><Trash /></button>
+      </span>
+    </li>;
+  })}</ul> : null;
+
   return <Page>
     <PageHeader eyebrow="Inventory management" title="Product management" text="Create products, manage pricing, and track barcode or IMEI stock.">
       <button className={btnPrimary} onClick={onAdd}><Plus weight="bold" /> Add product</button>
     </PageHeader>
     <KpiGrid cols={3}>
-      <Kpi label="Total products" value={products.length} note="Active catalogue items" icon={<Package />} />
-      <Kpi label="Total units" value={products.reduce((sum, item) => sum + item.stock, 0)} note="Available in stock" icon={<Storefront />} />
-      <Kpi label="Low stock" value={products.flatMap(item => item.variants).filter(variant => variant.stock <= limit).length} note="Variants to reorder" icon={<Warning />} alert />
+      <Kpi label="Products" value={products.length} note="Active items" icon={<Package />} />
+      <Kpi label="Units" value={products.reduce((sum, item) => sum + item.stock, 0)} note="In stock" icon={<Storefront />} />
+      <Kpi label="Low stock" value={products.flatMap(item => item.variants).filter(variant => variant.stock <= limit).length} note="To reorder" icon={<Warning />} alert />
     </KpiGrid>
     <Panel title="Product catalogue" text="Scan, search, edit, or add products to the live catalogue." count={`${filtered.length} products`}>
-      <DataTable label="Product catalogue" columns={[{ key: 'product', label: 'Product' }, { key: 'code', label: 'Barcode / IMEI' }, { key: 'type', label: 'Type' }, { key: 'stock', label: 'Stock' }, { key: 'price', label: 'Selling price', align: 'right' }, { key: 'actions', label: 'Actions', align: 'right', width: 96 }]}
+      <DataTable label="Product catalogue" cards={cards} columns={[{ key: 'product', label: 'Product' }, { key: 'code', label: 'Barcode / IMEI' }, { key: 'type', label: 'Type' }, { key: 'stock', label: 'Stock' }, { key: 'price', label: 'Selling price', align: 'right' }, { key: 'actions', label: 'Actions', align: 'right', width: 96 }]}
         toolbar={<Toolbar>
           <SearchBox value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} onClear={() => { setSearch(''); setPage(1); }} placeholder="Search product, barcode or SKU" />
           <FilterSelect icon={<FunnelSimple />} aria-label="Filter by product type" value={type} onChange={updateFilter(setType)}><option>All types</option>{[...new Set(products.map(product => product.condition))].filter(Boolean).sort().map(item => <option key={item}>{item}</option>)}</FilterSelect>

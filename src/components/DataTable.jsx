@@ -4,7 +4,7 @@ import { cx } from '../ui';
 /** Card that wraps a table with a heading row. */
 export function Panel({ title, text, count, children }) {
   return <section className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgba(17,19,21,.04),0_8px_24px_-12px_rgba(17,19,21,.08)]">
-    {title && <div className="flex items-center justify-between gap-5 px-5 pb-3.5 pt-5 max-[980px]:flex-col max-[980px]:items-start">
+    {title && <div className="flex items-center justify-between gap-5 px-5 pb-3.5 pt-5 max-[980px]:items-start max-[720px]:gap-3 max-[720px]:px-3.5 max-[720px]:pb-3 max-[720px]:pt-3.5">
       <div><h2 className="text-[16px] font-bold leading-[22px] tracking-[-.015em]">{title}</h2>{text && <p className="text-[12px] leading-[18px] text-muted">{text}</p>}</div>
       {count != null && <span className="rounded-full border border-line bg-soft px-2.5 py-[3px] text-[11px] font-normal">{count}</span>}
     </div>}
@@ -12,10 +12,10 @@ export function Panel({ title, text, count, children }) {
   </section>;
 }
 
-export default function DataTable({ columns, children, toolbar, footer, empty, minWidth = 860, label }) {
+export default function DataTable({ columns, children, toolbar, footer, empty, minWidth = 860, label, cards }) {
   return <div className="w-full min-w-0" role="region" aria-label={label}>
     {toolbar}
-    <div className="overflow-auto">
+    <div className={cx('overflow-auto', cards !== undefined && 'max-[720px]:hidden')}>
       <table className="w-full border-separate border-spacing-0" style={{ minWidth }}>
         <thead><tr>{columns.map(column => <th key={column.key} style={column.width ? { width: column.width } : undefined}
           className={cx('sticky top-0 z-[2] whitespace-nowrap border-b border-ink/10 bg-white/80 px-4 py-[11px] text-[10.5px] font-medium leading-4 text-[#6b6665] backdrop-blur-[14px] backdrop-saturate-[1.8] first:pl-5 last:pr-5 max-[720px]:px-3', column.align === 'right' ? 'text-right' : 'text-left')}>{column.label}</th>)}</tr></thead>
@@ -23,6 +23,7 @@ export default function DataTable({ columns, children, toolbar, footer, empty, m
       </table>
       {empty}
     </div>
+    {cards !== undefined && <div className="min-[721px]:hidden">{cards}{empty}</div>}
     {footer}
   </div>;
 }

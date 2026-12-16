@@ -5,11 +5,11 @@ import { cx } from '../ui';
 const control = 'h-9 rounded-[10px] border border-line bg-white text-[12px] text-ink outline-none transition focus-within:border-gold focus-within:bg-white';
 
 export function Toolbar({ children }) {
-  return <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3.5 max-[720px]:px-3.5">{children}</div>;
+  return <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3.5 max-[720px]:grid max-[720px]:grid-cols-3 max-[720px]:gap-2 max-[720px]:px-3.5">{children}</div>;
 }
 
 export function SearchBox({ value, onChange, onClear, placeholder }) {
-  return <div className={cx(control, 'flex min-w-[240px] flex-1 basis-[320px] items-center gap-2 px-3')}>
+  return <div className={cx(control, 'flex min-w-[240px] flex-1 basis-[320px] items-center gap-2 px-3 max-[720px]:col-span-3 max-[720px]:min-w-0 max-[720px]:basis-auto')}>
     <MagnifyingGlass className="size-4 shrink-0 text-muted" />
     <input className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#8b8887]" value={value} onChange={onChange} placeholder={placeholder} />
     {value && <button type="button" onClick={onClear} aria-label="Clear search" className="grid size-5 place-items-center rounded text-muted hover:bg-black/5"><X className="size-3" /></button>}
@@ -17,9 +17,9 @@ export function SearchBox({ value, onChange, onClear, placeholder }) {
 }
 
 export function FilterSelect({ icon, className = '', children, ...props }) {
-  return <div className={cx('relative', className)}>
+  return <div className={cx('relative min-w-0', className)}>
     {icon && <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted [&_svg]:size-3.5">{icon}</span>}
-    <select className={cx(control, 'appearance-none pr-8 focus:border-gold focus:bg-white', icon ? 'pl-8' : 'pl-3')} {...props}>{children}</select>
+    <select className={cx(control, 'w-full appearance-none pr-7 focus:border-gold focus:bg-white max-[720px]:text-[11.5px]', icon ? 'pl-8' : 'pl-3')} {...props}>{children}</select>
     <CaretDown weight="bold" className="pointer-events-none absolute right-2.5 top-1/2 size-3 -translate-y-1/2 text-ink" />
   </div>;
 }
@@ -32,9 +32,9 @@ const pageBtn = 'grid size-8 place-items-center rounded-lg border border-line bg
 
 export function Pagination({ total, page, pageCount, pageSize, onPage, onPageSize, sizes = [5, 10, 20] }) {
   const from = total ? (page - 1) * pageSize + 1 : 0;
-  return <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink/[.08] px-5 py-3 text-[12px] text-[#6b6665]">
+  return <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-ink/[.08] px-5 py-3 text-[12px] text-[#6b6665] max-[720px]:px-3.5 max-[720px]:text-[11px]">
     <span>Showing {from}-{Math.min(page * pageSize, total)} of {total}</span>
-    <div className="flex flex-wrap items-center gap-6">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 max-[720px]:gap-x-4">
     <div className="flex items-center gap-2"><span>Rows per page</span>
       <select value={pageSize} onChange={event => onPageSize(Number(event.target.value))} className="h-8 rounded-lg border border-line bg-white px-2 text-[12px] text-ink outline-none focus:border-gold">{sizes.map(size => <option key={size} value={size}>{size}</option>)}</select>
     </div>
