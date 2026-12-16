@@ -18,6 +18,22 @@
   --color-ok: #006e2d;
   --color-danger: #ba1a1a;
   --radius-card: 14px;
+  /* Dashboard (iOS-style) palette */
+  --font-ios-head: 'Red Hat Text', system-ui, sans-serif;
+  --font-ios-body: 'Instrument Sans', system-ui, sans-serif;
+  --color-ios-primary: #004e9f;
+  --color-ios-primary-hi: #0066cc;
+  --color-ios-surface: #f4f3f8;
+  --color-ios-card: #ffffff;
+  --color-ios-text: #1a1b1f;
+  --color-ios-sub: #414753;
+  --color-ios-line: #c1c6d5;
+  --color-ios-chip: #eeedf3;
+  --color-ios-track: #e3e2e7;
+  --color-ios-amber: #945800;
+  --color-ios-ok: #1c8742;
+  --color-ios-warn: #c26100;
+  --color-ios-bad: #c62828;
   --shadow-pop: 0 18px 50px rgba(17,19,21,.18), 0 2px 8px rgba(17,19,21,.06);
   --ease-soft: cubic-bezier(.2, .9, .25, 1);
   --ease-spring: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.077 22.4%, 1.121 25.8%, 1.149 29.8%, 1.153 33.5%, 1.13 38%, 1.04 47%, 1.003 55%, .991 64%, 1 100%);
