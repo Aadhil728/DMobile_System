@@ -21,21 +21,19 @@ import { api, productPayload } from './api';
 import PwaBar from './components/PwaBar';
 import OrdersPage from './components/OrdersPage';
 import OrderForm from './components/OrderForm';
+import { navigate, useLocation } from './router';
 import StoreApp from './store/StoreApp';
 import { isAccessory } from './components/Thumb';
 
 const PAGES = ['dashboard', 'pos', 'sales', 'orders', 'products', 'repairs', 'settings'];
 
-// Keeps the current page in the URL (#/pos) so a refresh or the back button stays where you were.
-function usePageFromHash() {
-  const read = () => { const name = window.location.hash.replace(/^#\/?/, ''); return PAGES.includes(name) ? name : 'dashboard'; };
-  const [page, setPageState] = useState(read);
-  useEffect(() => {
-    const sync = () => setPageState(read());
-    window.addEventListener('hashchange', sync);
-    return () => window.removeEventListener('hashchange', sync);
-  }, []);
-  const setPage = name => { if (window.location.hash !== `#/${name}`) window.location.hash = `/${name}`; };
+// The staff app lives under /admin/<page> (for example /admin/pos), so a refresh or the back button stays where you were.
+function usePageFromPath() {
+  const { pathname } = useLocation();
+  const name = pathname.replace(/^\/admin\/?/, '').split('/')[0];
+  const page = PAGES.includes(name) ? name : 'dashboard';
+  useEffect(() => { if (pathname !== `/admin/${page}`) navigate(`/admin/${page}`, { replace: true }); }, [pathname, page]);
+  const setPage = next => navigate(`/admin/${next}`);
   return [page, setPage];
 }
 
@@ -48,7 +46,7 @@ function Dashboard({ user, onLogout }) {
   const [loadState, setLoadState] = useState('loading');
   const [cart, setCart] = useState([]);
   const [notice, setNotice] = useState('');
-  const [page, setPage] = usePageFromHash();
+  const [page, setPage] = usePageFromPath();
   // Sidebar is open on every page except the POS register; the toggle overrides that until the page changes.
   const [sidebarChoice, setSidebarChoice] = useState(null);
   useEffect(() => { setSidebarChoice(null); }, [page]);
@@ -211,12 +209,12 @@ function Dashboard({ user, onLogout }) {
   </div></NotificationsProvider></ShopProvider></StockLimitProvider>;
 }
 
-// The public website lives at "/" (no hash), "#/store..." and the old "#/order" link. Staff use "#/dashboard" and the other pages.
-const isPublicRoute = () => /^(#\/?)?$/.test(window.location.hash) || /^#\/(store|order)\b/.test(window.location.hash);
+// Everything except /admin/... is the public website (no login). Staff use /admin/dashboard and the other pages.
+const isPublicRoute = pathname => !/^\/admin(\/|$)/.test(pathname);
 
 export default function App() {
-  const [publicRoute, setPublicRoute] = useState(isPublicRoute);
-  useEffect(() => { const sync = () => setPublicRoute(isPublicRoute()); window.addEventListener('hashchange', sync); return () => window.removeEventListener('hashchange', sync); }, []);
+  const { pathname } = useLocation();
+  const publicRoute = isPublicRoute(pathname);
   const [user, setUser] = useState(undefined);   // undefined = still checking the session
   useEffect(() => { const check = () => api.me().then(result => setUser(result.user ? { ...result.user, id: result.user.sub } : null), error => setUser(error.status === 401 ? null : 'unreachable')); check(); }, []);
   const logout = async () => { try { await api.logout(); } catch { /* the cookie is cleared server-side; ignore network errors */ } setUser(null); };

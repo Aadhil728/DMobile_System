@@ -51,7 +51,7 @@ Put it behind HTTPS with any one of:
 Keep the process running (Windows: Task Scheduler / NSSM service; Linux: systemd or pm2) and make sure PostgreSQL starts with the machine.
 
 ## 6. Check after it is live
-- Open the domain on a phone: the website loads, "Add to home screen" works for staff at `/#/dashboard`.
+- Open the domain on a phone: the website loads, "Add to home screen" works for staff at `/admin`.
 - Sign in as each role and confirm what each can see.
 - Place a website order from a customer's phone: it should appear in **WhatsApp orders** within ~15 seconds with a bell notification.
 - Print a receipt and a refund slip.

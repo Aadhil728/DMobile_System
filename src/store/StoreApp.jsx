@@ -11,7 +11,7 @@ function Routes() {
   const { route } = useStore();
   const [page, id] = route.path;
   const view = page === 'shop' ? <Shop />
-    : page === 'p' ? <ProductPage id={id} />
+    : page === 'product' ? <ProductPage id={id} />
     : page === 'cart' ? <Cart />
     : page === 'checkout' ? <Checkout />
     : page === 'track' ? <Track />
@@ -21,5 +21,5 @@ function Routes() {
   return <div className="flex min-h-dvh flex-col bg-white font-sans text-[15px] text-ink"><Header /><main className="flex-1">{view}</main><Footer /></div>;
 }
 
-/** The shop's public website (#/store). No login. Staff use the rest of the app. */
+/** The shop's public website (/). No login. Staff use the rest of the app. */
 export default function StoreApp() { return <StoreProvider><Routes /></StoreProvider>; }

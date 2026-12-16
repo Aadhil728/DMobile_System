@@ -4,6 +4,7 @@ import { href, heroImage, inStock, startingPrice, useStore } from './StoreContex
 import { money } from '../utils/money';
 import { waLink } from '../utils/whatsapp';
 import { cx } from '../ui';
+import { navigate } from '../router';
 
 export const shell = 'mx-auto w-full max-w-[1180px] px-4 min-[720px]:px-6';
 export const sBtn = 'inline-flex min-h-[46px] select-none items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[14px] font-medium transition duration-150 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50';
@@ -32,7 +33,7 @@ export function ProductImage({ src, name, className = '' }) {
 export function ProductCard({ product }) {
   const sold = !inStock(product);
   const priced = product.variants.length > 1 && new Set(product.variants.map(variant => variant.price)).size > 1;
-  return <a href={href(`p/${product.id}`)} className="group flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-white p-3 transition duration-200 hover:-translate-y-0.5 hover:border-[#bdb9b7] hover:shadow-[0_10px_28px_rgba(17,19,21,.08)]">
+  return <a href={href(`product/${product.id}`)} className="group flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-white p-3 transition duration-200 hover:-translate-y-0.5 hover:border-[#bdb9b7] hover:shadow-[0_10px_28px_rgba(17,19,21,.08)]">
     <div className="relative">
       <ProductImage src={heroImage(product)} name={product.name} className="aspect-square rounded-xl" />
       {sold && <span className="absolute left-2 top-2 rounded-full bg-ink px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[.05em] text-white">Sold out</span>}
@@ -48,7 +49,7 @@ export function ProductCard({ product }) {
 export function Header() {
   const { shop, count, route } = useStore();
   const [query, setQuery] = useState('');
-  const go = event => { event.preventDefault(); window.location.hash = href('shop', { q: query.trim() }); };
+  const go = event => { event.preventDefault(); navigate(href('shop', { q: query.trim() })); };
   const nav = [['shop', 'Shop'], ['repair', 'Repairs'], ['track', 'Track order'], ['about', 'Contact']];
   const here = route.path[0] || '';
   return <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-md">
@@ -102,7 +103,7 @@ export function Footer() {
         {!shop.whatsapp && !shop.phone && !shop.address && <span className="text-muted">Contact details coming soon.</span>}
       </div>
     </div>
-    <div className="border-t border-line py-4"><div className={cx(shell, 'flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted')}><span>© {new Date().getFullYear()} {shop.name}. Prices in LKR.</span><a href="#/dashboard" className="hover:text-ink hover:underline">Staff sign in</a></div></div>
+    <div className="border-t border-line py-4"><div className={cx(shell, 'flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted')}><span>© {new Date().getFullYear()} {shop.name}. Prices in LKR.</span><a href="/admin" className="hover:text-ink hover:underline">Staff sign in</a></div></div>
   </footer>;
 }
 

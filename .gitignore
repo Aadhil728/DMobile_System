@@ -7,3 +7,6 @@ uploads/
 .playwright-mcp/
 .claude/
 *.dump
+
+# contains the real admin login once edited - never commit
+supabase-setup.sql

@@ -36,7 +36,7 @@ In Supabase -> Table editor you should see the tables, all "RLS enabled".
 | `SUPABASE_SERVICE_ROLE_KEY` | the secret key |
 | `CRON_SECRET` | another long random value (protects the daily job) |
 
-4. After the deploy: open `https://<your-project>.vercel.app/api/health` -> should say `"status":"ok"`. The shop is at `/`, staff sign in at `/#/dashboard`.
+4. After the deploy: open `https://<your-project>.vercel.app/api/health` -> should say `"status":"ok"`. The shop is at `/`, staff sign in at `/admin`.
 
 ## 4. Check it works
 - Sign in with the admin you seeded -> Settings (shop details, logo) -> Products -> add a product with an image -> open the image address in a private window.

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
+import { useLocation } from '../router';
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -7,25 +8,22 @@ export const useStore = () => useContext(Ctx);
 const CART_KEY = 'dmobile.cart.v1';
 const readCart = () => { try { const list = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); return Array.isArray(list) ? list.filter(item => item && item.variantId && item.qty > 0) : []; } catch { return []; } };
 
-/** Parses "#/store/shop?cat=Phones&q=iphone" -> { path: ['shop'], params } */
-export function parseHash(hash = window.location.hash) {
-  const raw = hash.replace(/^#\/?/, '');
-  const [pathPart, query = ''] = raw.split('?');
-  const parts = pathPart.split('/').filter(Boolean);
-  if (parts[0] === 'order' || parts[0] === 'store') parts.shift();   // "#/order" is the old link: it lands on the shop
-  return { path: parts, params: Object.fromEntries(new URLSearchParams(query)) };
+/** Parses "/shop?cat=Phones&q=iphone" -> { path: ['shop'], params: { cat, q } } */
+export function parseLocation(pathname = window.location.pathname, search = window.location.search) {
+  return { path: pathname.split('/').filter(Boolean).map(decodeURIComponent), params: Object.fromEntries(new URLSearchParams(search)) };
 }
 export const href = (path = '', params) => {
   const query = params ? new URLSearchParams(Object.entries(params).filter(([, value]) => value)).toString() : '';
-  return `#/store${path ? `/${path}` : ''}${query ? `?${query}` : ''}`;
+  return `/${path}${query ? `?${query}` : ''}`;
 };
 
 export function StoreProvider({ children }) {
-  const [route, setRoute] = useState(parseHash);
+  const location = useLocation();
+  const route = useMemo(() => parseLocation(location.pathname, location.search), [location.pathname, location.search]);
   const [state, setState] = useState({ loading: true });
   const [cart, setCart] = useState(readCart);
 
-  useEffect(() => { const sync = () => { setRoute(parseHash()); window.scrollTo({ top: 0 }); }; window.addEventListener('hashchange', sync); return () => window.removeEventListener('hashchange', sync); }, []);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [location.pathname, location.search]);
   const load = useCallback(() => api.public.catalogue().then(data => setState({ data }), () => setState(current => current.data ? current : { failed: true })), []);
   useEffect(() => { load(); const timer = setInterval(load, 120000); return () => clearInterval(timer); }, [load]);
   useEffect(() => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch { /* private mode: the basket just will not persist */ } }, [cart]);

@@ -3,6 +3,7 @@ import { ArrowRight, MagnifyingGlass, MapPin, Phone, SquaresFour, Wrench, Whatsa
 import { href, heroImage, startingPrice, useStore } from './StoreContext';
 import { Notice, Perks, ProductCard, categoryIcon, sBtnDark, sBtnLight, shell } from './parts';
 import { cx } from '../ui';
+import { navigate } from '../router';
 import { waLink } from '../utils/whatsapp';
 import { money } from '../utils/money';
 
@@ -30,7 +31,7 @@ export function Home() {
         <div className="mt-1 flex flex-wrap gap-3"><a href={href('shop')} className={cx(sBtnLight, 'border-0')}>Shop now <ArrowRight size={16} /></a><a href={href('repair')} className={cx(sBtnLight, '!border-white/25 !bg-transparent !text-white hover:!bg-white/10')}><Wrench size={17} /> Book a repair</a></div>
       </div>
       <div className="hidden min-[860px]:block">
-        {featured && <a href={href(`p/${featured.id}`)} className="ml-auto block w-full max-w-[340px] rotate-[2deg] rounded-3xl bg-white p-4 text-ink shadow-[0_30px_60px_rgba(0,0,0,.35)] transition hover:rotate-0">
+        {featured && <a href={href(`product/${featured.id}`)} className="ml-auto block w-full max-w-[340px] rotate-[2deg] rounded-3xl bg-white p-4 text-ink shadow-[0_30px_60px_rgba(0,0,0,.35)] transition hover:rotate-0">
           <img src={heroImage(featured)} alt={featured.name} className="aspect-square w-full rounded-2xl object-cover" />
           <div className="mt-3 flex items-center justify-between gap-2 px-1"><b className="truncate text-[15px] font-medium">{featured.name}</b><span className="shrink-0 text-[14px] tabular-nums">{money.format(startingPrice(featured))}</span></div>
         </a>}
@@ -76,7 +77,7 @@ export function Shop() {
     const sorters = { 'price-asc': (a, b) => startingPrice(a) - startingPrice(b), 'price-desc': (a, b) => startingPrice(b) - startingPrice(a), name: (a, b) => a.name.localeCompare(b.name) };
     return sorters[sort] ? [...list].sort(sorters[sort]) : list;
   }, [products, cat, brand, q, sort]);
-  const set = (patch, extra) => { window.location.hash = href('shop', { cat, brand, q, sort: sort === 'new' ? '' : sort, ...patch, ...extra }); };
+  const set = (patch, extra) => { navigate(href('shop', { cat, brand, q, sort: sort === 'new' ? '' : sort, ...patch, ...extra })); };
   const chip = (active, onClick, label) => <button key={label} onClick={onClick} className={cx('shrink-0 rounded-full border px-4 py-2 text-[13.5px] transition active:scale-95', active ? 'border-ink bg-ink text-white' : 'border-line bg-white text-[#44484c] hover:bg-soft')}>{label}</button>;
   return <div className={cx(shell, 'flex flex-col gap-5 pt-6 min-[720px]:pt-8')}>
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -94,7 +95,7 @@ export function Shop() {
       : loading ? <Grid>{Array.from({ length: 8 }, (_, index) => <div key={index} className="aspect-[3/4] animate-pulse rounded-2xl bg-soft" />)}</Grid>
       : !products.length ? <Notice title="Our shop is getting ready" text="New products are being added. Message us on WhatsApp to ask what is in stock."><a href={href('about')} className={sBtnDark}>Contact us</a></Notice>
       : shown.length ? <Grid>{shown.map(product => <ProductCard key={product.id} product={product} />)}</Grid>
-      : <Notice icon={<MagnifyingGlass size={26} />} title="Nothing found" text="Try a different word, or clear the filters."><button className={sBtnLight} onClick={() => { window.location.hash = href('shop'); }}>Clear filters</button></Notice>}
+      : <Notice icon={<MagnifyingGlass size={26} />} title="Nothing found" text="Try a different word, or clear the filters."><button className={sBtnLight} onClick={() => navigate(href('shop'))}>Clear filters</button></Notice>}
   </div>;
 }
 

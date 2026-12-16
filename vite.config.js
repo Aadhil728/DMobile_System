@@ -20,7 +20,7 @@ export default defineConfig({
         short_name: 'DMobile',
         description: 'Point of sale, stock and repair tickets for the DMobile shop.',
         lang: 'en',
-        start_url: '/#/dashboard',
+        start_url: '/admin/dashboard',
         scope: '/',
         display: 'standalone',
         orientation: 'any',
@@ -33,9 +33,9 @@ export default defineConfig({
           { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'POS register', short_name: 'POS', url: '/#/pos', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Repairs', short_name: 'Repairs', url: '/#/repairs', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Sales & reports', short_name: 'Sales', url: '/#/sales', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'POS register', short_name: 'POS', url: '/admin/pos', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Repairs', short_name: 'Repairs', url: '/admin/repairs', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Sales & reports', short_name: 'Sales', url: '/admin/sales', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
       workbox: {
