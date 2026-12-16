@@ -18,10 +18,10 @@ import { runScans } from './notifications.js';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { uploadsDir } from './lib.js';
+import { storageMode, uploadsDir } from './lib.js';
 
 const app = express();
-const port = Number(process.env.API_PORT) || 4000;
+const port = Number(process.env.PORT || process.env.API_PORT) || 4000;   // hosts such as Render/Railway set PORT
 app.disable('x-powered-by');
 // Behind a TLS proxy / tunnel (nginx, Caddy, Cloudflare) the client address arrives in X-Forwarded-For. Without this every
 // customer looks like the proxy and shares ONE rate limit. Set TRUST_PROXY=1 in .env when running behind exactly one proxy.
@@ -43,6 +43,15 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/units', unitRoutes);
 app.use('/api/orders', requireAuthForOrders, orderRoutes);
+// Vercel Cron calls this once a day (see vercel.json) because a serverless app has no long-running timer. It needs CRON_SECRET.
+app.get('/api/cron/scan', async (req, res, next) => {
+  try {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: 'Unauthorized' });
+    await runScans();
+    res.json({ ok: true });
+  } catch (error) { next(error); }
+});
 app.use('/uploads', express.static(uploadsDir, { maxAge: '7d', immutable: true }));
 // Production: serve the built app (npm run build) from this same server, so the PWA, the API and the
 // session cookie share one origin. The service worker and manifest must never be cached by the browser.
@@ -62,9 +71,14 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(port, () => {
-  console.log(`DMobile API listening on http://localhost:${port}`);
-  const scan = () => runScans().catch(error => console.error('Notification scan failed:', error.message));
-  scan();
-  setInterval(scan, 10 * 60 * 1000).unref();
-});
+export default app;   // Vercel imports the app (api/index.js); locally and on normal hosts we start the server ourselves.
+
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`DMobile API listening on http://localhost:${port}`);
+    console.log(`Images are stored on: ${storageMode()}`);
+    const scan = () => runScans().catch(error => console.error('Notification scan failed:', error.message));
+    scan();
+    setInterval(scan, 10 * 60 * 1000).unref();
+  });
+}

@@ -44,7 +44,7 @@ router.put('/shop', requireRole('admin', 'manager'), async (req, res, next) => {
     let logo = current.logo;
     if (input.logo === '') logo = SHOP_DEFAULTS.logo;
     else if (input.logo?.startsWith('data:')) logo = await saveImage(input.logo);
-    if (logo !== current.logo && current.logo?.startsWith('/uploads/')) await deleteImage(current.logo).catch(() => {});
+    if (logo !== current.logo) await deleteImage(current.logo).catch(() => {});
     const next = { name: input.name, tagline: input.tagline, address: input.address, phone: input.phone, whatsapp: input.whatsapp, footer: input.footer, note: input.note, logo };
     await pool.query(`INSERT INTO settings(key,value) VALUES('shop',$1::jsonb) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()`, [JSON.stringify(next)]);
     res.json({ data: next });

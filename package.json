@@ -14,6 +14,7 @@
     "db:seed:demo": "node server/scripts/seed-demo.js",
     "db:reset-demo": "node server/scripts/reset-demo.js",
     "db:add-user": "node server/scripts/add-user.js",
+    "storage:migrate": "node server/scripts/migrate-uploads.js",
     "build": "vite build",
     "preview": "vite preview"
   },
