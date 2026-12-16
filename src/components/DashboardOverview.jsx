@@ -11,8 +11,8 @@ import { dayKey } from '../utils/sales';
 import { useShop } from '../utils/shop';
 
 const RANGES = [{ label: '7D', days: 7 }, { label: '14D', days: 14 }, { label: '30D', days: 30 }];
-const METHOD_COLORS = { Card: '#1a1b1f', Cash: '#945800', Split: '#004e9f' };
-const STATUS_COLORS = { Received: '#8a76c9', Diagnosing: '#3b6fb6', 'Awaiting parts': '#d9a21b', 'In repair': '#e8833a', 'Ready for pickup': '#1f9d55', Completed: '#4fbf7d', Collected: '#b9b5b3' };
+const METHOD_COLORS = { Card: '#111315', Cash: '#ca8a04', Split: '#9a9794' };
+const STATUS_COLORS = { Received: '#6b6764', Diagnosing: '#111315', 'Awaiting parts': '#d9a21b', 'In repair': '#e8833a', 'Ready for pickup': '#1f9d55', Completed: '#4fbf7d', Collected: '#b9b5b3' };
 const itemCount = sale => sale.items.reduce((total, item) => total + item.qty, 0);
 const sum = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
 
@@ -296,13 +296,13 @@ function TrendChart({ data, compare }) {
   const ticks = [0, Math.round((n - 1) / 3), Math.round((n - 1) * 2 / 3), n - 1];
   const mid = (top + base) / 2;
   return <div ref={box} className="w-full"><svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block overflow-visible" role="img" aria-label="Sales trend chart">
-    {[top, mid].map(line => <line key={line} x1={left} y1={line} x2={right} y2={line} stroke="#c1c6d5" strokeOpacity=".5" strokeDasharray="3 3" />)}
-    <text x={left - 6} y={top + 4} textAnchor="end" fontSize="10" fill="#414753">{compact(max)}</text>
-    <text x={left - 6} y={mid + 4} textAnchor="end" fontSize="10" fill="#414753">{compact(max / 2)}</text>
-    <text x={left - 6} y={base + 4} textAnchor="end" fontSize="10" fill="#414753">0</text>
-    <path d={path(compare)} fill="none" stroke="#c1c6d5" strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" strokeLinejoin="round" />
-    <path d={path(data)} fill="none" stroke="#945800" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    {ticks.map((index, order) => <text key={`${index}-${order}`} x={x(index)} y={height - 6} textAnchor={order === 0 ? 'start' : order === ticks.length - 1 ? 'end' : 'middle'} fontSize="10" fill="#414753">{data[index]?.label}</text>)}
+    {[top, mid].map(line => <line key={line} x1={left} y1={line} x2={right} y2={line} stroke="#e4e4e7" strokeOpacity=".5" strokeDasharray="3 3" />)}
+    <text x={left - 6} y={top + 4} textAnchor="end" fontSize="10" fill="#5b5f66">{compact(max)}</text>
+    <text x={left - 6} y={mid + 4} textAnchor="end" fontSize="10" fill="#5b5f66">{compact(max / 2)}</text>
+    <text x={left - 6} y={base + 4} textAnchor="end" fontSize="10" fill="#5b5f66">0</text>
+    <path d={path(compare)} fill="none" stroke="#e4e4e7" strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d={path(data)} fill="none" stroke="#ca8a04" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    {ticks.map((index, order) => <text key={`${index}-${order}`} x={x(index)} y={height - 6} textAnchor={order === 0 ? 'start' : order === ticks.length - 1 ? 'end' : 'middle'} fontSize="10" fill="#5b5f66">{data[index]?.label}</text>)}
   </svg></div>;
 }
 
@@ -312,7 +312,7 @@ function Ring({ segments, total, label, center }) {
   let offset = 0;
   return <div className="relative flex size-20 shrink-0 items-center justify-center">
     <svg viewBox="0 0 100 100" className="size-full" role="img" aria-label={`${label} ${center}`}>
-      <circle cx="50" cy="50" r="38" fill="none" stroke="#e3e2e7" strokeWidth="14" />
+      <circle cx="50" cy="50" r="38" fill="none" stroke="#ececee" strokeWidth="14" />
       {total > 0 && segments.filter(segment => segment.value > 0).map(segment => {
         const length = segment.value / total * C; const dash = <circle key={segment.label} cx="50" cy="50" r="38" fill="none" stroke={segment.color} strokeWidth="14" strokeDasharray={`${length} ${C - length}`} strokeDashoffset={-offset} transform="rotate(-90 50 50)" />;
         offset += length; return dash;

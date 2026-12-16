@@ -21,16 +21,16 @@
   /* Dashboard (iOS-style) palette */
   --font-ios-head: 'Red Hat Text', system-ui, sans-serif;
   --font-ios-body: 'Instrument Sans', system-ui, sans-serif;
-  --color-ios-primary: #004e9f;
-  --color-ios-primary-hi: #0066cc;
-  --color-ios-surface: #f4f3f8;
+  --color-ios-primary: #111315;
+  --color-ios-primary-hi: #26292e;
+  --color-ios-surface: #ffffff;
   --color-ios-card: #ffffff;
-  --color-ios-text: #1a1b1f;
-  --color-ios-sub: #414753;
-  --color-ios-line: #c1c6d5;
-  --color-ios-chip: #eeedf3;
-  --color-ios-track: #e3e2e7;
-  --color-ios-amber: #945800;
+  --color-ios-text: #111315;
+  --color-ios-sub: #5b5f66;
+  --color-ios-line: #e4e4e7;
+  --color-ios-chip: #f5f5f6;
+  --color-ios-track: #ececee;
+  --color-ios-amber: #ca8a04;
   --color-ios-ok: #1c8742;
   --color-ios-warn: #c26100;
   --color-ios-bad: #c62828;

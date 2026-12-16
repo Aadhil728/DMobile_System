@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowsLeftRight, Barcode, CheckCircle, ClockCounterClockwise, CreditCard, MagnifyingGlass, Minus, Money,
-  Camera, Package, Pause, Plus, Printer, ShoppingCart, Tag, Trash, WhatsappLogo, X,
+  Camera, CaretRight, Package, Pause, Plus, Printer, ShoppingBag, ShoppingCart, Tag, Trash, WhatsappLogo, X,
 } from '@phosphor-icons/react';
 import Thumb, { isAccessory } from './Thumb';
 import ReceiptDialog from './ReceiptDialog';
@@ -52,6 +52,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
   const [receipt, setReceipt] = useState(null);
   const [heldOpen, setHeldOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [orderOpen, setOrderOpen] = useState(false);   // phones: the order panel slides over the catalogue
   // Paying for a WhatsApp order: its own reserved stock is available to this sale.
   const allow = id => cartOrder?.qty?.[id] || 0;
   useEffect(() => { if (cartOrder) setCustomer(cartOrder.phone || ''); }, [cartOrder?.id]);
@@ -207,7 +208,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
         ...saved, cashier, items: cart.map(line => ({ ...line, variantId: line.id })), customer: customer.trim(), time: saved.time,
         change: method === 'Cash' ? Math.max(0, cashValue - saved.total) : 0,
       });
-      resetTicket();
+      resetTicket(); setOrderOpen(false);
     } catch (error) {
       onNotice(error.message);
     } finally { setBusy(false); }
@@ -217,13 +218,16 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
   const stockTone = { ok: 'bg-[#d8f7de] text-[#0b6b2e]', low: 'bg-[#ffdcc3] text-[#7a3a00]', out: 'bg-[#ffd9d4] text-[#8a1111]' };
   const payInput = 'h-[38px] w-full rounded-lg border border-line bg-white px-2.5 text-[15px] font-medium tabular-nums outline-none transition focus:border-gold';
 
-  return <div className="grid h-dvh min-w-0 flex-1 grid-cols-[minmax(0,1fr)_410px] max-[1100px]:grid-cols-[minmax(0,1fr)_360px] max-[860px]:flex max-[860px]:h-auto max-[860px]:flex-col max-[860px]:pb-[76px]">
+  return <div className="grid h-dvh min-w-0 flex-1 grid-cols-[minmax(0,1fr)_410px] font-ios-body max-[1100px]:grid-cols-[minmax(0,1fr)_360px] max-[860px]:flex max-[860px]:h-auto max-[860px]:flex-col max-[860px]:pb-[150px]">
     <section className="flex min-w-0 flex-col gap-3.5 overflow-y-auto px-6 pb-6 pt-[22px] max-[860px]:overflow-visible max-[860px]:px-3.5 max-[860px]:py-4">
       <header className="flex items-end justify-between gap-4">
-        <div><p className={eyebrow}>Point of sale</p><h1 className="mt-1 text-[23px] font-bold tracking-[-.02em]">POS register</h1></div>
-        <div className="relative flex items-center gap-2.5">
-          <button className={cx(btnSecondary, '!px-3 !py-2 !text-[11.5px]')} onClick={() => setHeldOpen(open => !open)} disabled={!held.length && !heldOpen}>
-            <ClockCounterClockwise size={16} /> Held sales <span className="rounded-full bg-soft px-2 py-0.5 text-[10px]">{held.length}</span>
+        <div><p className={eyebrow}>Point of sale</p><h1 className="mt-1 whitespace-nowrap font-ios-head text-[23px] font-bold tracking-[-.02em] max-[860px]:text-[20px]">POS register</h1></div>
+        <div className="relative flex items-center gap-2 max-[860px]:gap-1.5">
+          <button onClick={() => setOrderOpen(true)} aria-label="Open current order" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-medium text-white shadow-sm transition active:scale-95 min-[861px]:hidden">
+            <ShoppingBag size={16} /> Order <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white/20 px-1 text-[11px] tabular-nums">{units}</span>
+          </button>
+          <button className={cx(btnSecondary, '!px-3 !py-2 !text-[11.5px] max-[860px]:!h-9 max-[860px]:!rounded-full max-[860px]:!px-3')} onClick={() => setHeldOpen(open => !open)} disabled={!held.length && !heldOpen} aria-label="Held sales">
+            <ClockCounterClockwise size={16} /> <span className="max-[860px]:hidden">Held sales</span> <span className="rounded-full bg-soft px-2 py-0.5 text-[10px] tabular-nums">{held.length}</span>
           </button>
           {heldOpen && <div className="absolute right-0 top-[calc(100%+6px)] z-30 w-[280px] origin-top-right animate-pop rounded-[10px] border border-[#cbc7c5] bg-white p-1.5 shadow-pop">
             {held.length === 0 ? <p className="p-2.5 text-[11px] text-muted">No held sales</p> : held.map(entry => <button key={entry.id} onClick={() => resume(entry)} className="flex w-full items-center justify-between gap-2.5 rounded-[7px] p-2 text-left transition hover:bg-soft">
@@ -237,14 +241,14 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
 
       <div className={cx(fieldShell, 'h-12 gap-2.5 rounded-xl border-[1.5px] !bg-white px-3.5')}>
         <MagnifyingGlass size={20} className="shrink-0 text-muted" />
-        <input ref={searchRef} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={submitSearch} placeholder="Scan barcode / IMEI or search products" aria-label="Search or scan product" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#8b8887]" />
+        <input ref={searchRef} value={query} onChange={event => setQuery(event.target.value)} onKeyDown={submitSearch} placeholder="Scan or search products" aria-label="Search or scan product" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#8b8887]" />
         <button type="button" onClick={() => setScanning(true)} aria-label="Scan with camera" title="Scan with camera" className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[12px] transition hover:bg-soft active:scale-95"><Camera size={16} /> Scan</button>
         {query
           ? <button onClick={() => { setQuery(''); searchRef.current?.focus(); }} aria-label="Clear search" className="grid size-[26px] place-items-center rounded-md bg-soft transition hover:bg-line/60"><X size={14} /></button>
-          : <kbd className="rounded-[5px] border border-line bg-soft px-1.5 py-[3px] text-[10px] text-muted">F2</kbd>}
+          : <kbd className="rounded-[5px] border border-line bg-soft px-1.5 py-[3px] text-[10px] text-muted max-[860px]:hidden">F2</kbd>}
       </div>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Product categories">
+      <div className="flex flex-wrap gap-2 max-[860px]:-mx-3.5 max-[860px]:flex-nowrap max-[860px]:overflow-x-auto max-[860px]:px-3.5 max-[860px]:pb-0.5 [&>button]:shrink-0" role="tablist" aria-label="Product categories">
         {CATEGORIES.map(name => <button key={name} role="tab" aria-selected={category === name} onClick={() => setCategory(name)}
           className={cx('rounded-full border px-4 py-[7px] text-[12px] font-normal transition active:scale-95', category === name ? 'border-ink bg-ink text-white' : 'border-line bg-white text-[#444] hover:bg-soft')}>{name}</button>)}
       </div>
@@ -268,18 +272,31 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
               <b className="px-0.5 text-[13px] leading-[19px]">{product.name}</b>
               <small className="line-clamp-1 px-0.5 text-[11px] leading-4 text-muted">{multi ? product.detail : [product.variants[0]?.label, product.detail].filter(Boolean).join(' · ')}</small>
               <span className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-0.5">
-                <strong className="inline-flex items-baseline gap-[5px] whitespace-nowrap text-[13px] font-normal tabular-nums">{product.priceMax > product.price && <i className="text-[10px] font-medium not-italic text-muted">From</i>}{money.format(product.price)}</strong>
-                {multi && <em className="whitespace-nowrap rounded-full bg-[#fff0c8] px-2 py-[3px] text-[10px] font-normal not-italic text-gold-dark">{product.variants.length} options</em>}
+                <strong className="inline-flex items-baseline gap-[5px] whitespace-nowrap font-ios-head text-[13px] font-semibold tabular-nums">{product.priceMax > product.price && <i className="text-[10px] font-medium not-italic text-muted">From</i>}{money.format(product.price)}</strong>
+                <span className="ml-auto flex items-center gap-1.5">{multi && <em className="whitespace-nowrap rounded-full bg-[#fff0c8] px-2 py-[3px] text-[10px] font-normal not-italic text-gold-dark">{product.variants.length} options</em>}<span className="grid size-7 place-items-center rounded-full bg-soft text-ink"><Plus weight="bold" size={14} /></span></span>
               </span>
             </button>;
           })}
         </div>}
     </section>
 
-    <aside aria-label="Current sale" className="flex h-dvh min-h-0 flex-col border-l border-line bg-white max-[860px]:h-auto max-[860px]:border-l-0 max-[860px]:border-t">
+    <>
+    {orderOpen && <div onClick={() => setOrderOpen(false)} className="fixed inset-0 z-[45] animate-scrim bg-ink/40 backdrop-blur-sm min-[861px]:hidden" />}
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-20 px-4 pb-2 min-[861px]:hidden">
+      <button onClick={() => setOrderOpen(true)} className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 px-3 py-2.5 text-left shadow-[0_6px_20px_rgba(17,19,21,.12)] backdrop-blur-md transition active:scale-[.98]">
+        <span className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink text-white"><ShoppingBag size={18} /></span>
+          <span className="flex flex-col"><b className="text-[13px] tabular-nums">Current order · {units} {units === 1 ? 'item' : 'items'}</b><small className="text-[12px] tabular-nums text-muted">{money.format(total)}</small></span></span>
+        <span className="inline-flex shrink-0 items-center gap-0.5 text-[12px] font-medium">Open panel <CaretRight size={14} /></span>
+      </button>
+    </div>
+    <aside aria-label="Current sale" className={cx('flex h-dvh min-h-0 flex-col border-l border-line bg-white max-[860px]:fixed max-[860px]:inset-y-0 max-[860px]:right-0 max-[860px]:z-50 max-[860px]:w-[min(360px,92vw)] max-[860px]:shadow-[-12px_0_40px_rgba(17,19,21,.18)] max-[860px]:transition-[transform,visibility] max-[860px]:duration-[250ms]',
+      !orderOpen && 'max-[860px]:invisible max-[860px]:translate-x-full')}>
       <header className="flex items-center justify-between px-5 pb-3 pt-[18px]">
         <div><p className={eyebrow}>New order</p><h2 className="mt-[3px] text-[17px] font-bold">Current sale</h2></div>
-        <button onClick={clear} disabled={!cart.length} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11.5px] font-normal text-danger transition enabled:hover:bg-[#ffdad5] disabled:cursor-not-allowed disabled:opacity-35"><Trash size={15} /> Clear</button>
+        <span className="flex items-center gap-1">
+          <button onClick={clear} disabled={!cart.length} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11.5px] font-normal text-danger transition enabled:hover:bg-[#ffdad5] disabled:cursor-not-allowed disabled:opacity-35"><Trash size={15} /> Clear</button>
+          <button onClick={() => setOrderOpen(false)} aria-label="Close order panel" className="grid size-8 place-items-center rounded-full border border-line bg-white transition hover:bg-soft min-[861px]:hidden"><X size={16} /></button>
+        </span>
       </header>
 
       {cartOrder && <div className="mx-5 mb-2.5 flex items-center gap-2 rounded-lg border border-[#c5d8ff] bg-[#eef4ff] px-3 py-2 text-[12px] text-[#0b3a7a]">
@@ -290,7 +307,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
         <input type="tel" value={customer} onChange={event => setCustomer(event.target.value)} placeholder="Customer WhatsApp (optional)" aria-label="Customer WhatsApp" className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[#8b8887]" />
       </label>
 
-      <div className="min-h-0 flex-1 overflow-y-auto border-y border-line max-[860px]:max-h-80">
+      <div className="min-h-0 flex-1 overflow-y-auto border-y border-line">
         {cart.length === 0
           ? <EmptyState icon={<ShoppingCart size={30} />} title="Sale is empty" text="Scan a barcode or tap a product to begin." />
           : cart.map(item => <article key={item.key || item.id} className="group relative grid grid-cols-[36px_minmax(0,1fr)_auto_auto] items-center gap-x-2.5 border-b border-[#efecec] px-5 py-2.5">
@@ -306,7 +323,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
           </article>)}
       </div>
 
-      <footer className="flex flex-col gap-3 bg-white px-5 pb-[18px] pt-3.5">
+      <footer className="flex flex-col gap-3 bg-white px-5 pb-[calc(18px+env(safe-area-inset-bottom))] pt-3.5">
         <div className="flex items-center gap-2 text-[12px] text-[#444]">
           <Tag size={17} />
           <span className="flex-1 font-medium">Discount</span>
@@ -344,7 +361,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
           <button className={cx(btnPrimary, 'h-[52px] !text-[14px]')} onClick={charge} disabled={!paymentValid || busy}><CheckCircle weight="bold" size={18} /> {busy ? 'Processing…' : `Charge ${money.format(total)}`}</button>
         </div>
       </footer>
-    </aside>
+    </aside></>
 
     {scanning && <ScannerDialog continuous title="Scan products" hint="Scan each item - it is added to the sale" onScan={scanCode} onClose={() => { setScanning(false); window.requestAnimationFrame(() => searchRef.current?.focus()); }} />}
     {picker && <Backdrop onMouseDown={event => event.target === event.currentTarget && setPicker(null)}>

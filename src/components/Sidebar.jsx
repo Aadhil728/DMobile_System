@@ -17,6 +17,17 @@ function Nav({ icon, text, active, badge, expanded, onClick }) {
   </button>;
 }
 
+/** Phone bottom bar item: icon over label, filled icon when active (frosted iOS tab bar). */
+function Tab({ icon: Icon, text, active, badge, onClick }) {
+  return <button onClick={onClick} aria-label={text} aria-current={active ? 'page' : undefined}
+    className={cx('relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-lg transition active:scale-95', active ? 'text-ink' : 'text-[#7b7e84]')}>
+    <Icon size={23} weight={active ? 'fill' : 'regular'} />
+    <span className="text-[10.5px] font-medium leading-none">{text}</span>
+    {badge && <i className="absolute right-[22%] top-1 rounded-full bg-gold px-[5px] py-0.5 text-[9px] not-italic leading-none text-[#1a1200]">{badge}</i>}
+  </button>;
+}
+
+const TAB_LABEL = { dashboard: 'Home', pos: 'POS', sales: 'Sales', products: 'Stock', repairs: 'Repairs' };
 const PAGES = [['dashboard', 'Dashboard', SquaresFour], ['pos', 'POS register', ShoppingCart], ['sales', 'Sales & reports', Receipt], ['products', 'Products', Package], ['repairs', 'Repairs', Wrench]];
 
 /** Phones: the bottom bar has no room for Settings, install and sign out, so they live in this sheet. */
@@ -45,16 +56,19 @@ export default function Sidebar({ user, page, setPage, expanded, setExpanded, on
   const pwa = usePwa();
   const [more, setMore] = useState(false);
   return <><aside className={cx('sticky top-0 z-40 flex h-dvh shrink-0 flex-col justify-between border-r border-ink/10 bg-white/70 p-2 backdrop-blur-[22px] backdrop-saturate-[1.8] transition-[width] duration-200',
-    expanded ? 'w-[220px]' : 'w-[76px]', 'max-[720px]:fixed max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:top-auto max-[720px]:h-[calc(68px+env(safe-area-inset-bottom))] max-[720px]:pb-[env(safe-area-inset-bottom)] max-[720px]:w-full max-[720px]:flex-row max-[720px]:border-r-0 max-[720px]:border-t')}>
+    expanded ? 'w-[220px]' : 'w-[76px]', 'max-[720px]:fixed max-[720px]:inset-x-0 max-[720px]:bottom-0 max-[720px]:top-auto max-[720px]:h-[calc(60px+env(safe-area-inset-bottom))] max-[720px]:w-full max-[720px]:flex-row max-[720px]:border-r-0 max-[720px]:border-t max-[720px]:border-line max-[720px]:bg-white/85 max-[720px]:px-2 max-[720px]:py-1 max-[720px]:pb-[env(safe-area-inset-bottom)] max-[720px]:backdrop-blur-xl')}>
     <div className="flex flex-col gap-[3px] max-[720px]:w-full">
       <div className={cx('relative mb-1.5 flex h-12 items-center border-b border-line px-px pb-2 max-[720px]:hidden', expanded ? 'justify-start' : 'justify-center')}>
         <Brand size={expanded ? 'sm' : 'mark'} />
         <button className="absolute -right-5 top-1 z-10 grid size-6 place-items-center rounded-md border border-[#c9c6c5] bg-white text-ink shadow-[0_2px_6px_rgba(17,19,21,.12)] [&_svg]:size-2.5" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}>{expanded ? <CaretLeft weight="bold" /> : <CaretRight weight="bold" />}</button>
       </div>
-      <nav aria-label="Main navigation" className="flex flex-col gap-[3px] max-[720px]:grid max-[720px]:grid-cols-6 max-[720px]:gap-1">
+      <nav aria-label="Primary navigation" className="hidden w-full grid-cols-6 items-center max-[720px]:grid">
+        {PAGES.map(([key, , Icon]) => <Tab key={key} icon={Icon} text={TAB_LABEL[key]} active={page === key} onClick={() => setPage(key)} />)}
+        <Tab icon={DotsThreeCircle} text="More" active={page === 'settings' || page === 'orders'} badge={newOrders > 0 ? String(newOrders) : undefined} onClick={() => setMore(true)} />
+      </nav>
+      <nav aria-label="Main navigation" className="flex flex-col gap-[3px] max-[720px]:hidden">
         {PAGES.map(([key, text, Icon]) => <Nav key={key} icon={<Icon />} text={text} active={page === key} expanded={expanded} onClick={() => setPage(key)} />)}
-        {user.role !== 'technician' && <span className="contents max-[720px]:hidden"><Nav icon={<WhatsappLogo />} text="WhatsApp orders" badge={newOrders > 0 ? String(newOrders) : undefined} active={page === 'orders'} expanded={expanded} onClick={() => setPage('orders')} /></span>}
-        <span className="hidden max-[720px]:contents"><Nav icon={<DotsThreeCircle />} text="More" active={page === 'settings'} expanded={false} onClick={() => setMore(true)} /></span>
+        {user.role !== 'technician' && <span className="contents"><Nav icon={<WhatsappLogo />} text="WhatsApp orders" badge={newOrders > 0 ? String(newOrders) : undefined} active={page === 'orders'} expanded={expanded} onClick={() => setPage('orders')} /></span>}
       </nav>
     </div>
     <div className="flex flex-col gap-[3px] max-[720px]:hidden">
