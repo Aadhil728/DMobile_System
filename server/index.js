@@ -35,7 +35,9 @@ app.get('/api/health', async (_req, res) => {
   catch (error) {
     // Only the error CODE is shown publicly (e.g. ECONNREFUSED = no DATABASE_URL, 28P01 = wrong password, ENOTFOUND = bad host); the message goes to the server log.
     console.error('Health check: database unavailable -', error.code || error.name, error.message);
-    res.status(503).json({ status: 'error', database: 'unavailable', code: error.code || error.name || 'UNKNOWN' });
+    // A short, scrubbed message helps diagnose hosting problems (for example "Tenant or user not found"); anything that looks like a connection URL is removed.
+    const detail = String(error.message || '').replace(/\w+:\/\/\S+/g, '[url]').replace(/\s+/g, ' ').slice(0, 120);
+    res.status(503).json({ status: 'error', database: 'unavailable', code: error.code || error.name || 'UNKNOWN', detail });
   }
 });
 app.use('/api/public', publicRoutes);          // no login: the shop's public order link
