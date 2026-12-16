@@ -82,7 +82,7 @@ export default function SearchableSelect({
           const isSelected = String(option.value) === String(value);
           return <button type="button" role="option" aria-selected={isSelected} disabled={option.disabled} key={`${option.value}-${index}`}
             className={cx('flex min-h-[34px] w-full items-center justify-between gap-2.5 rounded-md px-[9px] py-[7px] text-left text-[13px] [@media(pointer:coarse)]:min-h-[44px] disabled:cursor-not-allowed disabled:opacity-40', isSelected ? 'bg-gold-soft font-normal text-ink' : 'font-normal text-[#333]', index === activeIndex && !isSelected && 'bg-[#f5f1ee]')}
-            onMouseEnter={() => setActiveIndex(index)} onClick={() => choose(option)}>
+            onPointerEnter={event => { if (event.pointerType === 'mouse') setActiveIndex(index); }} onClick={event => { event.preventDefault(); choose(option); }}>
             <span>{option.label}</span>{isSelected && <Check weight="bold" className="size-3.5 shrink-0 text-gold" />}
           </button>;
         }) : <div className="px-2.5 py-4 text-center text-[11px] text-muted">No matching options</div>}
