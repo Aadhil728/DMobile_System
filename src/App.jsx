@@ -7,6 +7,7 @@ import PosRegister from './components/PosRegister';
 import { StockLimitProvider } from './utils/stockLimit';
 import { NotificationsProvider } from './utils/notifications';
 import { ShopProvider } from './utils/shop';
+import { AccountProvider } from './utils/account';
 import { netSales } from './utils/sales';
 import { shop as shopDefaults } from './shop';
 import SettingsPage from './components/SettingsPage';
@@ -192,7 +193,7 @@ function Dashboard({ user, onLogout }) {
     api.products.list().then(setProducts, () => {});   // stock per variant, straight from the server
     return saved;
   };
-  return <StockLimitProvider value={lowLimit}><ShopProvider value={shop}><NotificationsProvider value={{ ...notifications, canEdit: user.role === 'admin' || user.role === 'manager' }}><div className="flex min-h-dvh">
+  return <StockLimitProvider value={lowLimit}><ShopProvider value={shop}><AccountProvider value={{ user, onLogout, roleName: { admin: 'Store administrator', manager: 'Manager', cashier: 'Cashier', technician: 'Technician' }[user.role] || user.role }}><NotificationsProvider value={{ ...notifications, canEdit: user.role === 'admin' || user.role === 'manager' }}><div className="flex min-h-dvh">
     <Sidebar user={user} page={page} setPage={setPage} expanded={expanded} setExpanded={setExpanded} onLogout={onLogout} newOrders={orders.filter(order => order.status === 'new').length} />
     {loadState !== 'ready' ? <Page className="min-h-dvh items-center justify-center gap-2.5 text-center text-muted">{loadState === 'loading' ? <><Spinner /><p>Loading your store data…</p></> : <><Warning size={30} /><b className="text-ink">Could not load data</b><p className="text-[12px]">Check that the API server is running, then try again.</p><button className={btnPrimary} onClick={load}>Retry</button></>}</Page>
     : page === 'dashboard' || (page === 'settings' && !canEditSettings) ? <DashboardOverview products={products} repairs={repairs} sales={sales} user={user} onLogout={onLogout} onNavigate={setPage} />
@@ -206,7 +207,7 @@ function Dashboard({ user, onLogout }) {
     {orderForm && <OrderForm order={orderForm.order} products={products} onClose={() => setOrderForm(null)} onSaved={orderSaved} />}
     {repairModalOpen && <RepairModal initialData={editingRepair} onClose={() => { setRepairModalOpen(false); setEditingRepair(null); }} onSave={saveRepair} />}
     {notice && <div className="fixed bottom-[22px] left-1/2 z-[70] flex animate-toast items-center gap-2 rounded-lg border border-white/10 bg-ink/90 px-4 py-3 text-[12px] text-white shadow-[0_14px_40px_rgba(0,0,0,.28)] backdrop-blur-2xl backdrop-saturate-[1.6]"><CheckCircle weight="fill" className="size-[18px] text-[#62df7d]" />{notice}</div>}
-  </div></NotificationsProvider></ShopProvider></StockLimitProvider>;
+  </div></NotificationsProvider></AccountProvider></ShopProvider></StockLimitProvider>;
 }
 
 // Everything except /admin/... is the public website (no login). Staff use /admin/dashboard and the other pages.

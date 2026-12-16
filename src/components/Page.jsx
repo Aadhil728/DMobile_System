@@ -1,11 +1,11 @@
-import NotificationBell from './NotificationBell';
+import AppHeader from './AppHeader';
 import React from 'react';
 import { cx, eyebrow, muted } from '../ui';
 
 /** Page column next to the sidebar. Direct children rise in one after another. */
 export function Page({ className = '', children }) {
-  return <main className={cx('flex min-w-0 flex-1 flex-col gap-5 px-8 py-7 max-[720px]:px-3.5 max-[720px]:pb-[calc(88px+env(safe-area-inset-bottom))] max-[720px]:pt-[18px]',
-    '[&>*]:animate-rise [&>:nth-child(2)]:[animation-delay:.04s] [&>:nth-child(3)]:[animation-delay:.08s] [&>:nth-child(n+4)]:[animation-delay:.12s]', className)}>{children}</main>;
+  return <main className={cx('flex min-w-0 flex-1 flex-col gap-5 px-8 pb-7 pt-0 max-[720px]:px-3.5 max-[720px]:pb-[calc(88px+env(safe-area-inset-bottom))]',
+    '[&>*]:animate-rise [&>:nth-child(2)]:[animation-delay:.04s] [&>:nth-child(3)]:[animation-delay:.08s] [&>:nth-child(n+4)]:[animation-delay:.12s]', className)}><AppHeader />{children}</main>;
 }
 
 export function PageHeader({ eyebrow: kicker, title, text, children }) {
@@ -17,7 +17,6 @@ export function PageHeader({ eyebrow: kicker, title, text, children }) {
     </div>
     <div className="flex shrink-0 items-center gap-2.5 max-[720px]:gap-2 max-[720px]:pt-1">
       {children && <div className="flex flex-wrap justify-end gap-2.5 max-[720px]:gap-2 max-[720px]:[&>*]:!min-h-0 max-[720px]:[&>*]:!rounded-full max-[720px]:[&>*]:!px-3 max-[720px]:[&>*]:!py-[7px]">{children}</div>}
-      <NotificationBell />
     </div>
     {text && <p className={cx(muted, 'hidden w-full max-[720px]:block max-[720px]:text-[11.5px] max-[720px]:leading-[17px]')}>{text}</p>}
   </header>;
