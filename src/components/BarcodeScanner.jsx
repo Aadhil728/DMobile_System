@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowsClockwise, Camera, CheckCircle, Warning, X } from '@phosphor-icons/react';
+import { ArrowsClockwise, Camera, CheckCircle, SpeakerHigh, SpeakerSlash, Warning, X } from '@phosphor-icons/react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { BarcodeFormat, DecodeHintType } from '@zxing/library';
 import { Backdrop, Dialog } from './Modal';
@@ -7,6 +7,10 @@ import { beep } from '../utils/barcode';
 import { btnPrimary, btnSecondary, cx, iconBtn } from '../ui';
 
 const FORMATS = [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E, BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.ITF, BarcodeFormat.QR_CODE, BarcodeFormat.DATA_MATRIX];
+
+// Beep on/off is remembered on this device. Default is on.
+const SOUND_KEY = 'dmobile.scan.sound';
+const readSound = () => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } };
 
 function friendly(error) {
   const name = error?.name || '';
@@ -30,10 +34,14 @@ export function CameraView({ onScan, className = '', paused = false }) {
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
   const [flash, setFlash] = useState(0);
+  const [sound, setSound] = useState(readSound);
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  const toggleSound = () => setSound(on => { try { localStorage.setItem(SOUND_KEY, on ? 'off' : 'on'); } catch { /* optional */ } return !on; });
 
   useEffect(() => {
     if (paused) return undefined;
-    let controls; let cancelled = false; let last = { code: '', at: 0 };
+    let controls; let cancelled = false; let last = { code: '', at: 0 }; let pending = { code: '', hits: 0 };
     setError(''); setReady(false);
     const hints = new Map([[DecodeHintType.POSSIBLE_FORMATS, FORMATS], [DecodeHintType.TRY_HARDER, true]]);
     const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: 80 });
@@ -46,9 +54,15 @@ export function CameraView({ onScan, className = '', paused = false }) {
           if (!result) return;
           const code = result.getText();
           const now = Date.now();
-          if (code === last.code && now - last.at < 1500) { last.at = now; return; }
+          // The same code held in view is ignored until it has been out of view for 3 seconds.
+          if (code === last.code && now - last.at < 3000) { last.at = now; return; }
+          // A code must be read twice in a row, so a one-off misread never counts.
+          if (code !== pending.code) { pending = { code, hits: 1 }; return; }
+          if (++pending.hits < 2) return;
+          pending = { code: '', hits: 0 };
           last = { code, at: now };
-          beep(); setFlash(value => value + 1);
+          if (soundRef.current) beep(); else { try { navigator.vibrate?.(40); } catch { /* optional */ } }
+          setFlash(value => value + 1);
           onScanRef.current?.(code);
         });
         if (cancelled) { controls.stop(); return; }
@@ -78,6 +92,7 @@ export function CameraView({ onScan, className = '', paused = false }) {
         {!ready && <div className="absolute inset-0 grid place-items-center text-[12px] text-white/80">Starting camera...</div>}
       </>}
       {error && <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#1a1c1e] p-4 text-center text-[12px] text-[#f1f0f3]"><Warning size={26} className="text-[#ffba46]" />{error}</div>}
+      {ready && <button type="button" onClick={toggleSound} aria-label={sound ? 'Mute scan sound' : 'Turn scan sound on'} aria-pressed={!sound} className="absolute bottom-2 left-2 inline-flex h-8 items-center gap-1.5 rounded-full bg-black/60 px-3 text-[11px] text-white backdrop-blur transition hover:bg-black/75 active:scale-95">{sound ? <SpeakerHigh size={14} /> : <SpeakerSlash size={14} />} {sound ? 'Sound on' : 'Muted'}</button>}
       {ready && devices.length > 1 && <button type="button" onClick={nextCamera} aria-label="Switch camera" className="absolute bottom-2 right-2 inline-flex h-8 items-center gap-1.5 rounded-full bg-black/60 px-3 text-[11px] text-white backdrop-blur transition hover:bg-black/75 active:scale-95"><ArrowsClockwise size={14} /> Switch camera</button>}
     </div>
   );
