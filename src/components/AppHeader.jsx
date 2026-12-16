@@ -21,7 +21,7 @@ export default function AppHeader() {
   return <div className="sticky top-0 z-30 -mx-3.5 flex items-center justify-between gap-3 border-b border-ios-line/30 bg-ios-surface/85 px-3.5 py-2 backdrop-blur-xl max-[720px]:pt-[max(8px,env(safe-area-inset-top))] min-[721px]:-mx-8 min-[721px]:px-8">
     <a href="/admin/dashboard" className="flex min-w-0 items-center gap-2 min-[721px]:invisible" aria-label={`${shop.name} home`}>
       <img src={shop.logo} alt="" className="size-9 shrink-0 rounded-lg bg-white object-contain" />
-      <span className="flex min-w-0 flex-col leading-none"><b className="truncate font-ios-head text-[16px] font-bold tracking-[-.1px] text-ios-text">{shop.name}</b>{shop.tagline && <small className="mt-0.5 truncate text-[11px] text-ios-sub">{shop.tagline}</small>}</span>
+      <span className="flex min-w-0 flex-col leading-none"><b className="truncate text-[16px] font-bold tracking-[-.1px] text-ios-text">{shop.name}</b>{shop.tagline && <small className="mt-0.5 truncate text-[11px] text-ios-sub">{shop.tagline}</small>}</span>
     </a>
     <div className="flex items-center gap-2">
       <NotificationBell buttonClass="!size-9 !border-ios-line/40 !bg-ios-card shadow-sm" />

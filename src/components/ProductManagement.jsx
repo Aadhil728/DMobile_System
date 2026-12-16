@@ -97,7 +97,7 @@ export default function ProductManagement({ products, onAdd, onEdit, onRemove })
       <Kpi label="Units" value={products.reduce((sum, item) => sum + item.stock, 0)} note="In stock" icon={<Storefront />} />
       <Kpi label="Low stock" value={products.flatMap(item => item.variants).filter(variant => variant.stock <= limit).length} note="To reorder" icon={<Warning />} alert />
     </KpiGrid>
-    <Panel title="Product catalogue" text="Scan, search, edit, or add products to the live catalogue." count={`${filtered.length} products`}>
+    <Panel title="Product catalogue" text="Scan, search, edit, or add products to the live catalogue." count={`${filtered.length} ${filtered.length === 1 ? 'product' : 'products'}`}>
       <DataTable label="Product catalogue" cards={cards} columns={[{ key: 'product', label: 'Product' }, { key: 'code', label: 'Barcode / IMEI' }, { key: 'type', label: 'Type' }, { key: 'stock', label: 'Stock' }, { key: 'price', label: 'Selling price', align: 'right' }, { key: 'actions', label: 'Actions', align: 'right', width: 96 }]}
         toolbar={<Toolbar>
           <SearchBox value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} onClear={() => { setSearch(''); setPage(1); }} placeholder="Search product, barcode or SKU" />

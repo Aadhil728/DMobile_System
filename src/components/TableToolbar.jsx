@@ -19,7 +19,7 @@ export function SearchBox({ value, onChange, onClear, placeholder }) {
 export function FilterSelect({ icon, className = '', children, ...props }) {
   return <div className={cx('relative min-w-0', className)}>
     {icon && <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted [&_svg]:size-3.5">{icon}</span>}
-    <select className={cx(control, 'w-full appearance-none pr-7 focus:border-gold focus:bg-white max-[720px]:text-[11.5px]', icon ? 'pl-8' : 'pl-3')} {...props}>{children}</select>
+    <select className={cx(control, 'w-full appearance-none pr-7 focus:border-gold focus:bg-white max-[720px]:!text-[13px]', icon ? 'pl-8' : 'pl-3')} {...props}>{children}</select>
     <CaretDown weight="bold" className="pointer-events-none absolute right-2.5 top-1/2 size-3 -translate-y-1/2 text-ink" />
   </div>;
 }

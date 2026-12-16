@@ -6,7 +6,7 @@ export function Panel({ title, text, count, children }) {
   return <section className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgba(17,19,21,.04),0_8px_24px_-12px_rgba(17,19,21,.08)]">
     {title && <div className="flex items-center justify-between gap-5 px-5 pb-3.5 pt-5 max-[980px]:items-start max-[720px]:gap-3 max-[720px]:px-3.5 max-[720px]:pb-3 max-[720px]:pt-3.5">
       <div><h2 className="text-[16px] font-bold leading-[22px] tracking-[-.015em]">{title}</h2>{text && <p className="text-[12px] leading-[18px] text-muted">{text}</p>}</div>
-      {count != null && <span className="rounded-full border border-line bg-soft px-2.5 py-[3px] text-[11px] font-normal">{count}</span>}
+      {count != null && <span className="shrink-0 whitespace-nowrap rounded-full border border-line bg-soft px-2.5 py-[3px] text-[11px] font-normal">{count}</span>}
     </div>}
     {children}
   </section>;

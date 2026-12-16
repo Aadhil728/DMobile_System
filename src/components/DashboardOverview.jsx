@@ -2,9 +2,9 @@ import { useStockLimit } from '../utils/stockLimit';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Barcode, Package, Receipt, ShoppingCart, SignOut, Wrench } from '@phosphor-icons/react';
 import { compact } from './charts';
-import { Page } from './Page';
+import { Page, PageHeader, Kpi, KpiGrid } from './Page';
 import Thumb, { isAccessory } from './Thumb';
-import { cx } from '../ui';
+import { btnPrimary, cx } from '../ui';
 import { money } from '../utils/money';
 import { dayKey } from '../utils/sales';
 import { useShop } from '../utils/shop';
@@ -86,10 +86,10 @@ export default function DashboardOverview({ products, repairs, sales, user, onLo
   const recent = [...sales].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 6);
 
   const roleName = { admin: 'Store administrator', manager: 'Manager', cashier: 'Cashier', technician: 'Technician' }[user?.role] || user?.role || '';
-  const card = 'rounded-[16px] border border-ios-line/30 bg-ios-card p-3 shadow-sm';
-  const cardTitle = 'font-ios-head text-[16px] font-semibold leading-[22px] tracking-[-.1px] text-ios-text';
-  const cardSub = 'text-[13px] leading-[18px] text-ios-sub';
-  const kicker = 'text-[12px] font-semibold uppercase leading-4 tracking-[.05em] text-ios-sub';
+  const card = 'min-w-0 rounded-[14px] border border-line bg-white p-4 max-[720px]:p-3';
+  const cardTitle = 'text-[15px] font-bold leading-[22px] tracking-[-.015em] text-ink';
+  const cardSub = 'text-[11.5px] leading-[17px] text-muted';
+  const kicker = 'text-[10px] font-bold uppercase leading-4 tracking-[.06em] text-muted';
   const rangeLabel = `${rangeDays} days`;
   const renderMethodDelta = (current, previous) => {
     const isNew = !previous;
@@ -97,37 +97,19 @@ export default function DashboardOverview({ products, repairs, sales, user, onLo
     return <span role="status" className={cx('inline-flex items-center rounded-full px-1.5 py-0.5 text-[12px] font-semibold leading-4', isNew || change === 0 ? 'bg-ios-chip text-ios-sub' : change > 0 ? 'bg-ios-ok/10 text-ios-ok' : 'bg-ios-bad/10 text-ios-bad')}>{isNew ? 'New' : `${change > 0 ? '+' : ''}${change}%`}</span>;
   };
 
-  return <Page className="!gap-2 !bg-ios-surface font-ios-body">
-    <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-2 pb-6">
-      <header className="flex flex-col gap-1 pb-1 pt-1">
-        <p className="text-[12px] font-semibold uppercase leading-4 tracking-[.08em] text-ios-amber">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1 className="font-ios-head text-[28px] font-bold leading-[34px] tracking-[-.3px] text-ios-text min-[721px]:text-[34px] min-[721px]:leading-[40px]">Business overview</h1>
-        <p className="text-[13px] leading-[18px] text-ios-sub">{greeting}, {userName}. Here is how the store is performing.</p>
-      </header>
+  return <Page>
+    <PageHeader eyebrow={now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} title="Business overview" text={`${greeting}, ${userName}. Here is how the store is performing.`}>
+      <button type="button" onClick={() => onNavigate('pos')} className={btnPrimary}><ShoppingCart size={16} /> Open POS</button>
+    </PageHeader>
+    <div className="flex w-full min-w-0 flex-col gap-3 pb-2 max-[720px]:gap-2">
+      <KpiGrid aria-label="Key store metrics">
+        <Kpi label="Today's sales" value={money.format(todayRevenue)} icon={<Receipt />} note={<span className="flex flex-wrap items-center gap-1">{renderMethodDelta(todayRevenue, yesterdayRevenue)}<span>vs yesterday</span></span>} />
+        <Kpi label="Orders today" value={todaySales.length} icon={<ShoppingCart />} note={<span className="flex flex-wrap items-center gap-1">{renderMethodDelta(avgOrder, yesterdayAvg)}<span className="tabular-nums">Avg {compact(avgOrder)}/order</span></span>} />
+        <Kpi label="Inventory" value={money.format(stockValue)} icon={<Barcode />} note={`${units} units in stock`} />
+        <Kpi label="Open repairs" value={openRepairs.length} icon={<Wrench />} alert={overdue > 0} note={overdue ? `${overdue} overdue` : readyRepairs ? `${readyRepairs} ready for pickup` : 'None ready yet'} />
+      </KpiGrid>
 
-      <button type="button" onClick={() => onNavigate('pos')} className="inline-flex w-full items-center justify-center gap-2 rounded-[12px] bg-ios-primary px-4 py-3 text-ios-card shadow-sm transition duration-150 hover:bg-ios-primary-hi active:scale-95 min-[721px]:w-fit min-[721px]:px-6">
-        <ShoppingCart size={20} /><span className="text-[15px] font-semibold leading-5">Open POS register</span>
-      </button>
-
-      <section aria-label="Key store metrics" className="grid grid-cols-2 items-stretch gap-2 min-[900px]:grid-cols-4">
-        {[
-          { label: "TODAY'S SALES", value: money.format(todayRevenue), icon: <Receipt size={16} />, note: <span className="flex flex-wrap items-center gap-1">{renderMethodDelta(todayRevenue, yesterdayRevenue)}<span className={cardSub}>vs yesterday</span></span> },
-          { label: 'ORDERS TODAY', value: todaySales.length, icon: <ShoppingCart size={16} />, note: <span className="flex flex-wrap items-center gap-1">{renderMethodDelta(avgOrder, yesterdayAvg)}<span className={cx(cardSub, 'tabular-nums')}>Avg {compact(avgOrder)}/order</span></span> },
-          { label: 'INVENTORY', value: money.format(stockValue), icon: <Barcode size={16} />, note: <span className={cx(cardSub, 'tabular-nums')}>{units} units in stock</span> },
-          { label: 'OPEN REPAIRS', value: openRepairs.length, icon: <Wrench size={16} />, note: <span className={cx(cardSub, overdue && '!text-ios-warn')}>{overdue ? `${overdue} overdue` : readyRepairs ? `${readyRepairs} ready for pickup` : 'None ready yet'}</span> },
-        ].map(item => <article key={item.label} className={cx(card, 'flex h-full flex-col justify-between gap-1')}>
-          <header className="flex items-center justify-between gap-1">
-            <h2 className={kicker}>{item.label}</h2>
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ios-chip text-ios-sub">{item.icon}</span>
-          </header>
-          <div className="flex flex-col gap-1">
-            <p className="font-ios-head text-[18px] font-semibold leading-6 tracking-[-.15px] tabular-nums text-ios-text">{item.value}</p>
-            {item.note}
-          </div>
-        </article>)}
-      </section>
-
-      <section className="grid gap-2 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-3 max-[720px]:gap-2 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
         <article className={cx(card, 'flex flex-col gap-2')}>
           <header className="flex items-start justify-between gap-2">
             <div className="flex flex-col">
@@ -163,7 +145,7 @@ export default function DashboardOverview({ products, repairs, sales, user, onLo
         </article>
       </section>
 
-      <section className="grid items-stretch gap-2 min-[560px]:grid-cols-2 min-[1000px]:grid-cols-3">
+      <section className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-3 max-[720px]:gap-2 min-[560px]:grid-cols-2 min-[1000px]:grid-cols-3">
         <article className={cx(card, 'flex h-full flex-col gap-2')}>
           <header className="flex flex-col"><h2 className={cardTitle}>Top products</h2><p className={cardSub}>{rangeLabel}</p></header>
           {topProducts.length ? <ol className="flex flex-col gap-2">
@@ -209,7 +191,7 @@ export default function DashboardOverview({ products, repairs, sales, user, onLo
         </article>
       </section>
 
-      <section className="grid gap-2 min-[900px]:grid-cols-2">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-3 max-[720px]:gap-2 min-[900px]:grid-cols-2">
         <article className={cx(card, 'flex flex-col gap-2')}>
           <header className="flex items-center justify-between gap-2"><div><h2 className={cardTitle}>Recent sales</h2><p className={cardSub}>Latest completed orders</p></div><span className={cx(cardSub, 'tabular-nums')}>{sales.length} orders</span></header>
           {recent.length > 0 && <ul className="flex flex-col divide-y divide-ios-line/30">
@@ -283,6 +265,6 @@ function Ring({ segments, total, label, center }) {
         offset += length; return dash;
       })}
     </svg>
-    <div className="absolute inset-0 flex flex-col items-center justify-center text-center"><span className="text-[11px] leading-none text-ios-sub">{label}</span><span className="mt-0.5 font-ios-head text-[16px] font-semibold leading-5 tabular-nums text-ios-text">{center}</span></div>
+    <div className="absolute inset-0 flex flex-col items-center justify-center text-center"><span className="text-[11px] leading-none text-ios-sub">{label}</span><span className="mt-0.5 text-[16px] font-semibold leading-5 tabular-nums text-ios-text">{center}</span></div>
   </div>;
 }
