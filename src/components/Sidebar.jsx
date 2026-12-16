@@ -8,11 +8,11 @@ import { cx } from '../ui';
 const roleLabel = role => ({ admin: 'Store administrator', manager: 'Manager', cashier: 'Cashier', technician: 'Technician' }[role] || role);
 
 function Nav({ icon, text, active, badge, expanded, onClick }) {
-  return <button title={text} onClick={onClick}
+  return <button title={text} aria-label={text} onClick={onClick}
     className={cx('relative flex items-center gap-[7px] rounded-lg text-[12px] font-medium transition duration-150 active:scale-95 [&_svg]:size-[19px] [&_svg]:shrink-0',
-      expanded ? 'min-h-[38px] px-2.5' : 'mx-auto min-h-[38px] w-10 justify-center max-[720px]:w-full',
+      expanded ? 'min-h-[38px] px-2.5 max-[720px]:w-full max-[720px]:justify-center max-[720px]:px-0' : 'mx-auto min-h-[38px] w-10 justify-center max-[720px]:w-full',
       active ? 'bg-ink text-white shadow-[0_2px_5px_rgba(17,19,21,.12)]' : 'text-[#4a4b4c] hover:bg-soft hover:text-ink')}>
-    {icon}{expanded && <span>{text}</span>}
+    {icon}{expanded && <span className="max-[720px]:hidden">{text}</span>}
     {badge && <i className={cx('absolute rounded-full bg-gold px-[5px] py-0.5 text-[9px] font-normal not-italic text-[#1a1200]', expanded ? 'right-2 top-[9px]' : '-right-px top-0.5 origin-top-right scale-90')}>{badge}</i>}
   </button>;
 }
