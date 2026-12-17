@@ -18,7 +18,7 @@ function Routes() {
     : page === 'repair' ? <Repair />
     : page === 'about' ? <About />
     : <Home />;
-  return <div className="flex min-h-dvh flex-col bg-white font-sans text-[15px] text-ink"><Header /><main className="flex-1">{view}</main><Footer /></div>;
+  return <div className="store-root flex min-h-dvh flex-col bg-white font-sans text-[14px] font-normal leading-5 text-ink"><Header /><main className="flex-1 pb-6 min-[720px]:pb-8">{view}</main><Footer /></div>;
 }
 
 /** The shop's public website (/). No login. Staff use the rest of the app. */

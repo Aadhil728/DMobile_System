@@ -17,6 +17,15 @@ function limited(ip, bucket = 'order', max = 5) {
   recent.push(now);
   return false;
 }
+// Lookup limiter that only counts FAILED tries: check first (no count), record after a wrong number/phone.
+function recentHits(key) {
+  const now = Date.now();
+  const recent = (hits.get(key) || []).filter(time => now - time < 10 * 60 * 1000);
+  hits.set(key, recent);
+  return recent;
+}
+const isLocked = (ip, bucket, max) => recentHits(`${bucket}:${ip}`).length >= max;
+const recordFailure = (ip, bucket) => { recentHits(`${bucket}:${ip}`).push(Date.now()); };
 setInterval(() => { const cutoff = Date.now() - 10 * 60 * 1000; for (const [key, list] of hits) if (!list.some(time => time > cutoff)) hits.delete(key); }, 10 * 60 * 1000).unref();
 
 router.get('/catalogue', async (_req, res, next) => {
@@ -34,7 +43,7 @@ router.get('/catalogue', async (_req, res, next) => {
       variants: row.variants.map(variant => ({ id: variant.id, label: variant.label, options: variant.options || {}, price: variant.price, imageUrl: variant.imageUrl, max: Math.min(variant.available, 10), soldOut: variant.available <= 0 })),
     })).filter(product => product.variants.length);
     res.set('Cache-Control', 'no-store');
-    res.json({ data: { shop: { name: shop.value.name || 'DMobile', tagline: shop.value.tagline || '', logo: shop.value.logo || '/logo.jpeg', whatsapp: shop.value.whatsapp || '', phone: shop.value.phone || '', address: shop.value.address || '' }, products } });
+    res.json({ data: { shop: { name: shop.value.name || 'DMobile', tagline: shop.value.tagline || '', logo: shop.value.logo || '/logo.jpeg', whatsapp: shop.value.whatsapp || '+94 78 284 6006', phone: shop.value.phone || '', address: shop.value.address || '', mapsUrl: shop.value.mapsUrl || 'https://maps.app.goo.gl/VvGib5egPQe6vf81A' }, products } });
   } catch (error) { next(error); }
 });
 
@@ -79,23 +88,70 @@ const STATUS_TEXT = {
   completed: ['Completed', 'Thank you for shopping with us.'],
   cancelled: ['Cancelled', 'This order was cancelled. Message us on WhatsApp if you have questions.'],
 };
+const TRACK_MAX_FAILS = 30;   // wrong number/phone tries per IP per 10 minutes
 const lastDigits = value => String(value || '').replace(/\D/g, '').slice(-9);
 
 router.get('/orders/track', async (req, res, next) => {
   try {
-    if (limited(req.ip, 'track', 20)) throw bad('Too many lookups. Please wait a few minutes.', 429);
-    const { number, phone } = z.object({ number: z.string().regex(/^\d{1,9}$/, 'Enter your order number, for example 12'), phone: z.string().min(7, 'Enter the phone number you ordered with').max(20) }).parse({ number: String(req.query.number || '').replace(/\D/g, ''), phone: req.query.phone });
+    // Only wrong number/phone answers count toward the limit; a locked IP is refused before any DB work.
+    if (isLocked(req.ip, 'track', TRACK_MAX_FAILS)) throw bad('Too many tries. Please wait a few minutes and try again.', 429);
+    // Strip formatting first ('WA-8', '#WA-8', '+94 77 123 4567'), then validate the digits.
+    const asText = value => (typeof value === 'string' ? value : '');
+    const number = asText(req.query.number).replace(/\D/g, '');
+    const phone = asText(req.query.phone).replace(/\D/g, '');
+    if (!/^\d{1,9}$/.test(number)) throw bad('Enter your order number, like WA-8.');
+    if (phone.length < 9 || phone.length > 15) throw bad('Enter the phone number you ordered with (at least 9 digits).');
     const { rows: [order] } = await pool.query(
-      `SELECT id,order_number,status,customer_name,customer_phone,fulfilment,subtotal::float8,created_at,updated_at FROM whatsapp_orders WHERE order_number=$1`, [Number(number)]);
+      `SELECT id,order_number,status,customer_name,customer_phone,fulfilment,address,subtotal::float8,created_at,updated_at FROM whatsapp_orders WHERE order_number=$1`, [Number(number)]);
     // same answer for "no such order" and "wrong phone" so order numbers cannot be probed
-    if (!order || lastDigits(order.customer_phone) !== lastDigits(phone)) throw bad('We could not find an order with that number and phone.', 404);
+    const stored = lastDigits(order?.customer_phone);   // empty/NULL phone on the row never matches (>= 9 digits needed)
+    if (!order || stored.length < 9 || stored !== lastDigits(phone)) { recordFailure(req.ip, 'track'); throw bad('We could not find an order with that number and phone.', 404); }
     const { rows: items } = await pool.query(
       `SELECT p.name,v.label,i.quantity,i.unit_price::float8 AS price FROM whatsapp_order_items i JOIN products p ON p.id=i.product_id LEFT JOIN product_variants v ON v.id=i.variant_id WHERE i.order_id=$1`, [order.id]);
     const key = order.status === 'ready' ? `ready_${order.fulfilment}` : order.status;
     const [label, text] = STATUS_TEXT[key];
     res.set('Cache-Control', 'no-store');
-    res.json({ data: { number: Number(order.order_number), status: order.status, statusLabel: label, statusText: text, fulfilment: order.fulfilment, total: order.subtotal, placedAt: order.created_at, updatedAt: order.updated_at,
-      customer: order.customer_name.split(' ')[0], items: items.map(item => ({ name: item.name, label: item.label || '', qty: item.quantity, price: item.price })) } });
+    res.json({ data: { number: Number(order.order_number), status: order.status, statusLabel: label, statusText: text, fulfilment: order.fulfilment, address: order.fulfilment === 'delivery' ? (order.address || '') : '', total: order.subtotal, placedAt: order.created_at, updatedAt: order.updated_at,
+      customer: String(order.customer_name || '').split(' ')[0], items: items.map(item => ({ name: item.name, label: item.label || '', qty: item.quantity, price: item.price })) } });
+  } catch (error) { next(error); }
+});
+
+// Public repair tracking uses the same ticket number + phone proof as order tracking.
+const REPAIR_STATUS = {
+  received: ['Received', 'We have your device and it is waiting for inspection.'],
+  diagnosing: ['Diagnosing', 'A technician is checking your device.'],
+  awaiting_parts: ['Awaiting parts', 'We are waiting for the parts needed for your repair.'],
+  in_repair: ['In repair', 'Your device is currently being repaired.'],
+  ready_for_pickup: ['Ready for pickup', 'Your device is ready to collect from the shop.'],
+  completed: ['Completed', 'The repair work has been completed.'],
+  collected: ['Collected', 'This repair ticket has been completed and collected.'],
+  cancelled: ['Cancelled', 'This repair ticket was cancelled. Please contact the shop if you have questions.'],
+};
+
+router.get('/repairs/track', async (req, res, next) => {
+  try {
+    if (isLocked(req.ip, 'repair-track', TRACK_MAX_FAILS)) throw bad('Too many tries. Please wait a few minutes and try again.', 429);
+    const asText = value => (typeof value === 'string' ? value : '');
+    const number = asText(req.query.number).replace(/\D/g, '');
+    const phone = asText(req.query.phone).replace(/\D/g, '');
+    if (!/^\d{1,9}$/.test(number)) throw bad('Enter your repair ticket number, like REP-11.');
+    if (phone.length < 9 || phone.length > 15) throw bad('Enter the phone number used for this repair (at least 9 digits).');
+    const { rows: [repair] } = await pool.query(
+      `SELECT ticket_number,status,customer_name,customer_phone,device_model,imei_or_serial,reported_issue,
+              estimated_fee::float8 AS fee,promised_at,created_at,updated_at
+       FROM repair_tickets WHERE ticket_number=$1`, [Number(number)]);
+    const stored = lastDigits(repair?.customer_phone);
+    if (!repair || stored.length < 9 || stored !== lastDigits(phone)) {
+      recordFailure(req.ip, 'repair-track');
+      throw bad('We could not find a repair with that ticket number and phone.', 404);
+    }
+    const [label, text] = REPAIR_STATUS[repair.status] || [repair.status, 'Contact the shop for the latest repair update.'];
+    res.set('Cache-Control', 'no-store');
+    res.json({ data: {
+      type: 'repair', number: Number(repair.ticket_number), status: repair.status, statusLabel: label, statusText: text,
+      customer: String(repair.customer_name || '').split(' ')[0], device: repair.device_model, imei: repair.imei_or_serial,
+      issue: repair.reported_issue, fee: repair.fee, due: repair.promised_at, receivedAt: repair.created_at, updatedAt: repair.updated_at,
+    } });
   } catch (error) { next(error); }
 });
 

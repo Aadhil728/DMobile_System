@@ -62,6 +62,7 @@ export const api = {
     catalogue: () => request('/api/public/catalogue'),
     order: body => request('/api/public/orders', { method: 'POST', body }),
     track: (number, phone) => request(`/api/public/orders/track?${new URLSearchParams({ number, phone })}`),
+    trackRepair: (number, phone) => request(`/api/public/repairs/track?${new URLSearchParams({ number, phone })}`),
     repair: body => request('/api/public/repairs', { method: 'POST', body }),
   },
   units: {

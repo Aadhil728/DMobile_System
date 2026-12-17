@@ -34,7 +34,7 @@ export default function SettingsPage({ shop, lowLimit, canEdit, onSaveShop, onSa
   useEffect(() => setLimit(String(lowLimit)), [lowLimit]);
 
   const set = key => event => setForm(current => ({ ...current, [key]: event.target.value }));
-  const dirtyShop = logoChanged || ['name', 'tagline', 'address', 'phone', 'whatsapp', 'footer', 'note'].some(key => form[key] !== shop[key]);
+  const dirtyShop = logoChanged || ['name', 'tagline', 'address', 'phone', 'whatsapp', 'mapsUrl', 'footer', 'note'].some(key => form[key] !== shop[key]);
   const limitNumber = Number(limit);
   const limitValid = limit !== '' && Number.isInteger(limitNumber) && limitNumber >= 0 && limitNumber <= 1000;
   const dirtyLimit = limitValid && limitNumber !== lowLimit;
@@ -65,6 +65,7 @@ export default function SettingsPage({ shop, lowLimit, canEdit, onSaveShop, onSa
             <label className={cx(fieldLabel, 'col-span-2 max-[640px]:col-span-1')}>Address<input {...input('address')} maxLength={200} placeholder="Street, city" /></label>
             <label className={fieldLabel}>Phone<input {...input('phone')} maxLength={40} placeholder="+94 11 234 5678" /></label>
             <label className={fieldLabel}>WhatsApp<input {...input('whatsapp')} maxLength={40} placeholder="+94 77 123 4567" /></label>
+            <label className={cx(fieldLabel, 'col-span-2 max-[640px]:col-span-1')}>Google Maps link<input {...input('mapsUrl')} type="url" maxLength={500} placeholder="https://maps.app.goo.gl/..." required /></label>
           </div>
         </Section>
         <Section icon={<ReceiptIcon />} title="Receipt text" text="Printed at the bottom of every receipt.">
