@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle, Warning } from '@phosphor-icons/react';
+import { CheckCircle } from '@phosphor-icons/react';
 import Login from './components/Login';
 import Sidebar from './components/Sidebar';
 import ProductModal from './components/ProductModal';
@@ -16,8 +16,7 @@ import SalesPage from './components/SalesPage';
 import ProductManagement from './components/ProductManagement';
 import RepairTickets from './components/RepairTickets';
 import RepairModal from './components/RepairModal';
-import { Page } from './components/Page';
-import { btnPrimary } from './ui';
+import { LoadingScreen, LoadError } from './components/LoadingScreen';
 import { api, productPayload } from './api';
 import PwaBar from './components/PwaBar';
 import OrdersPage from './components/OrdersPage';
@@ -38,13 +37,12 @@ function usePageFromPath() {
   return [page, setPage];
 }
 
-const Spinner = () => <span className="inline-block size-7 animate-spin-slow rounded-full border-[3px] border-[#e4e0de] border-t-ink" aria-hidden="true" />;
-
 function Dashboard({ user, onLogout }) {
   const [products, setProducts] = useState([]);
   const [repairs, setRepairs] = useState([]);
   const [sales, setSales] = useState([]);
   const [loadState, setLoadState] = useState('loading');
+  const [loadError, setLoadError] = useState('');
   const [cart, setCart] = useState([]);
   const [notice, setNotice] = useState('');
   const [page, setPage] = usePageFromPath();
@@ -67,11 +65,14 @@ function Dashboard({ user, onLogout }) {
   const fail = error => { if (error.status === 401) onLogout(); else flash(error.message); };
 
   const load = async () => {
-    setLoadState('loading');
+    setLoadState('loading'); setLoadError('');
     try {
       const [productList, repairList, saleList, orderList] = await Promise.all([api.products.list(), api.repairs.list(), api.sales.list({ days: 30 }), api.orders.list().catch(() => [])]);   // orders are not available to technicians
       setProducts(productList); setRepairs(repairList); setSales(netSales(saleList)); setOrders(orderList); setLoadState('ready');
-    } catch (error) { if (error.status === 401) onLogout(); else setLoadState('error'); }
+    } catch (error) {
+      if (error.status === 401) onLogout();
+      else { setLoadError(error.message || ''); setLoadState('error'); }
+    }
   };
   useEffect(() => { load(); }, []);
 
@@ -195,7 +196,9 @@ function Dashboard({ user, onLogout }) {
   };
   return <StockLimitProvider value={lowLimit}><ShopProvider value={shop}><AccountProvider value={{ user, onLogout, roleName: { admin: 'Store administrator', manager: 'Manager', cashier: 'Cashier', technician: 'Technician' }[user.role] || user.role }}><NotificationsProvider value={{ ...notifications, canEdit: user.role === 'admin' || user.role === 'manager' }}><div className="flex min-h-dvh">
     <Sidebar user={user} page={page} setPage={setPage} expanded={expanded} setExpanded={setExpanded} onLogout={onLogout} newOrders={orders.filter(order => order.status === 'new').length} />
-    {loadState !== 'ready' ? <Page className="min-h-dvh items-center justify-center gap-2.5 text-center text-muted">{loadState === 'loading' ? <><Spinner /><p>Loading your store data…</p></> : <><Warning size={30} /><b className="text-ink">Could not load data</b><p className="text-[12px]">Check that the API server is running, then try again.</p><button className={btnPrimary} onClick={load}>Retry</button></>}</Page>
+    {loadState !== 'ready' ? loadState === 'loading'
+      ? <LoadingScreen message="Loading your store data…" />
+      : <LoadError title="Could not load data" message="We could not load your store data. Check the connection, then try again." detail={loadError} onRetry={load} />
     : page === 'dashboard' || (page === 'settings' && !canEditSettings) ? <DashboardOverview products={products} repairs={repairs} sales={sales} user={user} onLogout={onLogout} onNavigate={setPage} />
     : page === 'pos' ? <PosRegister products={products} cart={cart} setCart={setCart} held={held} setHeld={setHeld} cashier={user.name} onCheckout={checkout} onNotice={flash} cartOrder={cartOrder} onDetachOrder={() => setCartOrder(null)} />
     : page === 'orders' && user.role !== 'technician' ? <OrdersPage orders={orders} shop={shop} canEdit onNew={() => setOrderForm({})} onEdit={order => setOrderForm({ order })} onStatus={changeOrderStatus} onPay={takeOrderPayment} onNotice={flash} />
@@ -222,8 +225,8 @@ export default function App() {
   const retry = () => { setUser(undefined); api.me().then(result => setUser(result.user ? { ...result.user, id: result.user.sub } : null), error => setUser(error.status === 401 ? null : 'unreachable')); };
   let screen;
   if (publicRoute) screen = <StoreApp />;      // the public website: no login
-  else if (user === undefined) screen = <div className="grid min-h-dvh place-items-center"><Spinner /></div>;
-  else if (user === 'unreachable') screen = <div className="grid min-h-dvh place-items-center p-6 text-center"><div className="flex max-w-[320px] flex-col items-center gap-2.5 text-muted"><Warning size={30} /><b className="text-ink">Cannot reach the server</b><p className="text-[12px]">You may be offline, or the DMobile server is not running. Your session is kept - try again when the connection is back.</p><button className={btnPrimary} onClick={retry}>Try again</button></div></div>;
+  else if (user === undefined) screen = <LoadingScreen message="Checking your session…" />;
+  else if (user === 'unreachable') screen = <LoadError title="Cannot reach the server" message="You may be offline, or the DMobile server is not running. Your session is kept - try again when the connection is back." onRetry={retry} retryLabel="Try again" />;
   else screen = user ? <Dashboard user={user} onLogout={logout} /> : <Login onLogin={setUser} />;
   return <><PwaBar />{screen}</>;
 }

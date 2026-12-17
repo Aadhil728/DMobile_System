@@ -27,6 +27,43 @@ export const pool = new Pool({
 
 pool.on('error', error => console.error('Unexpected PostgreSQL pool error', error));
 
+// Migration 011 (sales.public_token) may not have been applied to a hosted database yet. The API self-heals it on first use.
+// Statements match server/migrations/011_sale_public_token.sql and run one at a time so they are safe on Supabase's transaction pooler.
+const PUBLIC_TOKEN_STATEMENTS = [
+  `ALTER TABLE sales ADD COLUMN IF NOT EXISTS public_token varchar(32)`,
+  `UPDATE sales SET public_token = encode(gen_random_bytes(16), 'hex') WHERE public_token IS NULL`,
+  `ALTER TABLE sales ALTER COLUMN public_token SET DEFAULT encode(gen_random_bytes(16), 'hex')`,
+  `ALTER TABLE sales ALTER COLUMN public_token SET NOT NULL`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS sales_public_token_idx ON sales(public_token)`,
+];
+
+let schemaReady = null;   // memoized promise; cleared on failure so a later request retries
+
+export function ensureSchema() {
+  if (!schemaReady) {
+    schemaReady = applySchema().catch(error => {
+      schemaReady = null;
+      throw error;
+    });
+  }
+  return schemaReady;
+}
+
+async function applySchema() {
+  const { rowCount } = await pool.query(
+    `SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='sales' AND column_name='public_token'`);
+  if (rowCount) return;
+  console.warn('Database schema is missing sales.public_token - applying migration 011_sale_public_token.sql');
+  for (const sql of PUBLIC_TOKEN_STATEMENTS) await pool.query(sql);
+  // Record it so `npm run db:migrate` skips it later (the table is optional on a brand-new database).
+  try {
+    const { rows: [table] } = await pool.query(`SELECT to_regclass('schema_migrations') IS NOT NULL AS present`);
+    if (table?.present) await pool.query(`INSERT INTO schema_migrations(name) VALUES('011_sale_public_token.sql') ON CONFLICT (name) DO NOTHING`);
+  } catch (error) {
+    console.warn('Could not record 011_sale_public_token.sql in schema_migrations:', error.message);
+  }
+}
+
 export async function withTransaction(callback) {
   const client = await pool.connect();
   try {

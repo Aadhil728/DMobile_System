@@ -67,13 +67,18 @@ if (fs.existsSync(path.join(distDir, 'index.html'))) {
   app.use(express.static(distDir, { setHeaders: noCache, maxAge: '1h' }));
   app.get(/^\/(?!api\/|uploads\/).*/, (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(distDir, 'index.html')); });
 }
-app.use((error, _req, res, _next) => {
+app.use((error, req, res, _next) => {
   if (error instanceof ZodError) return res.status(400).json({ error: 'Validation failed', details: error.flatten() });
   if (error.code === '23505') return res.status(409).json({ error: 'A record with this barcode, IMEI, or email already exists' });
   if (error.status) return res.status(error.status).json({ error: error.message });
   if (error.code === '22P02') return res.status(404).json({ error: 'Record not found' });
+  // Missing column/table: the hosted database is behind the code (migrations not run). Log the real error, tell the client what to do.
+  if (error.code === '42703' || error.code === '42P01') {
+    console.error(`Database schema is out of date [${error.code}] ${req.method} ${req.originalUrl}:`, error.message);
+    return res.status(500).json({ error: 'The database schema is out of date. Run the database migrations and try again.' });
+  }
   if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Request too large' });
-  console.error(error);
+  console.error(`[${error.code || error.name || 'ERROR'}] ${req.method} ${req.originalUrl}`, error);
   res.status(500).json({ error: 'Internal server error' });
 });
 

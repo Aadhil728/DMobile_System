@@ -1,13 +1,14 @@
 import { notify, stockAlert, lowStockThreshold } from '../notifications.js';
 import { Router } from 'express';
 import { z } from 'zod';
-import { pool, withTransaction } from '../db.js';
+import { pool, withTransaction, ensureSchema } from '../db.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { TAX_RATE } from '../lib.js';
 import { reservedSql } from '../orders.js';
 
 const router = Router();
 router.use(requireAuth);
+router.use(async (_req, _res, next) => { try { await ensureSchema(); next(); } catch (error) { next(error); } });
 
 const saleSchema = z.object({
   items: z.array(z.object({ id: z.string().uuid(), qty: z.number().int().positive().max(1000), imei: z.string().trim().max(30).optional() })).min(1).max(100),

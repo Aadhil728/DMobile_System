@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { pool, withTransaction } from '../db.js';
+import { pool, withTransaction, ensureSchema } from '../db.js';
 import { notify } from '../notifications.js';
 import { assertAvailable, bad, loadVariants, priceItems, reservedSql } from '../orders.js';
 import { SHOP_DEFAULTS } from './settings.js';
@@ -53,6 +53,7 @@ router.get('/receipts/:token', async (req, res, next) => {
   try {
     const token = String(req.params.token || '').toLowerCase();
     if (!/^[0-9a-f]{32}$/.test(token)) throw bad('Receipt not found', 404);
+    await ensureSchema();   // hosted databases may predate migration 011 (sales.public_token)
     const { rows: [sale] } = await pool.query(
       `SELECT s.sale_number, s.completed_at, s.subtotal::float8 AS subtotal, s.discount_amount::float8 AS discount, s.tax_amount::float8 AS tax, s.total::float8 AS total,
          COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.sale_id=s.id AND p.method='cash'),0)::float8 AS cash,
