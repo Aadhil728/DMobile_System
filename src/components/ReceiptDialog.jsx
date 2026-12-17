@@ -1,18 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChatText, Check, CheckCircle, Copy, Printer, WhatsappLogo, X } from '@phosphor-icons/react';
-import { toBlob } from 'html-to-image';
+import { ChatText, Check, CheckCircle, Copy, Printer, X } from '@phosphor-icons/react';
 import { money } from '../utils/money';
 import { useShop } from '../utils/shop';
-import { waLink } from '../utils/whatsapp';
 import { smsLink } from '../utils/sms';
 import { Backdrop, Dialog } from './Modal';
 import { btnPrimary, btnSecondary, iconBtn, cx } from '../ui';
 
-const withTimeout = (promise, ms) => Promise.race([
-  promise,
-  new Promise((_, reject) => { window.setTimeout(() => reject(new Error('timeout')), ms); }),
-]);
 const dateText = date => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 const timeText = date => date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const plain = value => money.format(value).replace('LKR', '').trim();
@@ -115,23 +109,17 @@ export function RefundSlip({ sale, refund }) {
 export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subheading, primary, slip, extra }) {
   const body = slip || <Receipt sale={sale} />;
   const shop = useShop();
-  const receiptRef = useRef(null);
-  const blobRef = useRef(null);
-  const pendingRef = useRef(null);
-  const [sharing, setSharing] = useState(false);
-  const [note, setNote] = useState({ text: '', wa: false });
+  const [note, setNote] = useState('');
   const [copied, setCopied] = useState(false);
-  const units = sale.items.reduce((sum, item) => sum + item.qty, 0);
   const customer = (sale.customer || '').trim();
   const customerName = (sale.customerName || '').trim();
   const firstName = customerName.split(/\s+/)[0] || '';
-  const whatsappText = customer ? `Hi, thank you for shopping with us. Receipt #DM-${sale.id}: ${units} item${units === 1 ? '' : 's'}, total ${money.format(sale.total)}.` : '';
   const receiptUrl = sale.publicToken ? `${window.location.origin}/receipt/${sale.publicToken}` : '';
   const smsTotal = money.format(sale.total).replace(/[\u00a0\u202f]/g, ' ');
   const smsMessage = receiptUrl ? `${firstName ? `Hello, ${firstName}` : 'Hello,'}\nInv. Total : ${smsTotal}\n${receiptUrl}\nThank you for shopping with ${shop.name}.` : '';
   const sendSms = () => {
     if (!smsMessage) return;
-    setNote({ text: 'Opening your Messages app. Tap Send to deliver the receipt link.', wa: false });
+    setNote('Opening your Messages app. Tap Send to deliver the receipt link.');
     window.location.href = smsLink(customer, smsMessage);
   };
   const copyMessage = async () => {
@@ -139,99 +127,12 @@ export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subh
     try {
       await navigator.clipboard.writeText(smsMessage);
       setCopied(true);
-      setNote({ text: 'Receipt message copied. Paste it into a message to the customer.', wa: false });
+      setNote('Receipt message copied. Paste it into a message to the customer.');
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       window.prompt('Copy this receipt message and send it to the customer', smsMessage);
-      setNote({ text: 'Receipt message is ready to copy.', wa: false });
+      setNote('Receipt message is ready to copy.');
     }
-  };
-  const renderReceipt = async () => {
-    if (!receiptRef.current) throw new Error('The receipt is not ready yet');
-    const node = receiptRef.current;
-    // Wait for webfonts and receipt images so text metrics and the shop logo are final before measuring the receipt.
-    if (document.fonts?.ready) await withTimeout(document.fonts.ready, 1200).catch(() => {});
-    const images = [...node.querySelectorAll('img')];
-    await Promise.all(images.map(img => img.complete && img.naturalWidth
-      ? Promise.resolve()
-      : withTimeout(new Promise(resolve => { img.addEventListener('load', resolve, { once: true }); img.addEventListener('error', resolve, { once: true }); }), 2500).catch(() => {})));
-    // Inline images ourselves (no cache-busting query, which can break hosted image URLs). html-to-image drops an <img> if its own fetch fails.
-    const restores = [];
-    await Promise.all(images.map(async img => {
-      try {
-        const src = img.currentSrc || img.src;
-        if (!src || src.startsWith('data:')) return;
-        const response = await withTimeout(fetch(src, { credentials: 'same-origin' }), 2500);
-        if (!response.ok) return;
-        const blob = await response.blob();
-        const dataUrl = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(reader.error); reader.readAsDataURL(blob); });
-        const original = img.getAttribute('src');
-        img.src = dataUrl;
-        restores.push(() => { img.setAttribute('src', original || ''); });
-        if (img.decode) await img.decode().catch(() => {});
-      } catch { /* keep the original src and let html-to-image try */ }
-    }));
-    try {
-      // Let the inlined images and fonts settle, then capture the full scroll size so nothing is clipped at the bottom.
-      await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
-      const width = Math.ceil(node.scrollWidth || node.clientWidth);
-      const height = Math.ceil(node.scrollHeight || node.clientHeight);
-      // Skip remote webfont embedding: fetching Google Fonts CSS can hang or fail (cross-origin), and the system fallback renders every label reliably.
-      const options = { backgroundColor: '#ffffff', cacheBust: false, pixelRatio: 2, width, height, skipFonts: true };
-      const blob = await withTimeout(toBlob(node, options), 6000).catch(() => null);
-      if (!blob) throw new Error('Could not create the receipt image. Try Print receipt instead.');
-      return blob;
-    } finally { restores.forEach(restore => restore()); }
-  };
-  const getReceiptBlob = () => {
-    if (blobRef.current) return Promise.resolve(blobRef.current);
-    if (!pendingRef.current) {
-      pendingRef.current = renderReceipt().then(blob => { blobRef.current = blob; return blob; }).finally(() => { pendingRef.current = null; });
-    }
-    return pendingRef.current;
-  };
-  // Prepare the PNG as soon as the dialog opens, so tapping share opens the phone's share sheet straight away.
-  useEffect(() => {
-    if (!customer || slip) return undefined;
-    const timer = window.setTimeout(() => { getReceiptBlob().catch(() => {}); }, 120);
-    return () => window.clearTimeout(timer);
-  }, [sale.id, customer, slip]);
-  const shareReceipt = async () => {
-    if (sharing) return;
-    setSharing(true); setNote({ text: '', wa: false });
-    try {
-      const blob = await getReceiptBlob();
-      const file = new File([blob], `DMobile-receipt-DM-${sale.id}.png`, { type: 'image/png' });
-      let canShareFile = false;
-      try { canShareFile = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }); } catch { canShareFile = false; }
-      if (canShareFile) {
-        try {
-          await navigator.share({ files: [file], title: `DMobile receipt #DM-${sale.id}`, text: whatsappText });
-          setNote({ text: 'Receipt image shared.', wa: false });
-          return;
-        } catch (error) {
-          if (error?.name === 'AbortError') return;   // the share sheet was closed without sharing
-        }
-      }
-      // Desktop or a browser without file sharing: put the PNG on the clipboard (paste it into WhatsApp),
-      // keep a downloaded copy, and open the customer's chat without pre-filling a text message.
-      let copied = false;
-      try {
-        if (navigator.clipboard?.write && window.ClipboardItem) {
-          await withTimeout(navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]), 1500);
-          copied = true;
-        }
-      } catch { copied = false; }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url; link.download = file.name;
-      document.body.appendChild(link); link.click(); link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-      window.open(waLink(customer, ''), '_blank', 'noopener,noreferrer');
-      setNote({ text: copied ? 'Receipt image copied and downloaded. Paste it (Ctrl+V) into the WhatsApp chat and send.' : 'Receipt image downloaded. Attach the PNG file in the WhatsApp chat and send.', wa: true });
-    } catch (error) {
-      if (error?.name !== 'AbortError') window.alert(error?.message || 'Could not share the receipt');
-    } finally { setSharing(false); }
   };
   return <>
     <Backdrop onMouseDown={event => event.target === event.currentTarget && onClose()}>
@@ -240,16 +141,15 @@ export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subh
           <div className="flex flex-col items-start gap-0.5">{primary && <CheckCircle weight="fill" className="mb-1 size-[34px] text-[#1f9d55]" />}<b className="text-[16px] font-bold">{heading}</b>{subheading && <small className="text-[11.5px] text-muted">{subheading}</small>}</div>
           {!primary && <button className={iconBtn} onClick={onClose} aria-label="Close"><X /></button>}
         </div>
-        <div className="min-h-0 overflow-auto rounded-xl bg-[#ece9e7] p-4"><div ref={receiptRef}>{body}</div></div>
+        <div className="min-h-0 overflow-auto rounded-xl bg-[#ece9e7] p-4"><div>{body}</div></div>
         {extra}
         {customer && !slip && <>
           <button type="button" onClick={sendSms} disabled={!receiptUrl} className={cx(btnSecondary, 'h-11 w-full shrink-0')}><ChatText size={18} /> {receiptUrl ? 'Send receipt link by SMS' : 'Receipt link not available'}</button>
-          <button type="button" onClick={shareReceipt} disabled={sharing} className={cx(btnSecondary, 'h-11 w-full shrink-0')}><WhatsappLogo size={18} className="text-[#1f9d55]" /> {sharing ? 'Preparing receipt…' : 'Send receipt image on WhatsApp'}</button>
           {receiptUrl && <div className="-mt-1 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] leading-[16px] text-muted">
             <button type="button" onClick={copyMessage} className="inline-flex items-center gap-1 underline underline-offset-2 transition hover:text-ink">{copied ? <Check size={12} /> : <Copy size={12} />}{copied ? 'Message copied' : 'Copy message'}</button>
             <a href={receiptUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 transition hover:text-ink">Preview receipt page</a>
           </div>}
-          {note.text && <p className="-mt-1 shrink-0 text-center text-[11px] leading-[16px] text-muted" role="status">{note.text}{note.wa && <> <a href={waLink(customer, '')} target="_blank" rel="noreferrer" className="font-medium text-ink underline underline-offset-2">Open WhatsApp chat</a></>}</p>}
+          {note && <p className="-mt-1 shrink-0 text-center text-[11px] leading-[16px] text-muted" role="status">{note}</p>}
         </>}
         <div className="grid shrink-0 grid-cols-2 gap-2 [&>button]:h-11">
           <button className={btnSecondary} onClick={() => window.print()}><Printer /> Print receipt</button>
