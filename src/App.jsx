@@ -66,8 +66,12 @@ function Dashboard({ user, onLogout }) {
 
   const load = async () => {
     setLoadState('loading'); setLoadError('');
+    const startedAt = Date.now();
     try {
       const [productList, repairList, saleList, orderList] = await Promise.all([api.products.list(), api.repairs.list(), api.sales.list({ days: 30 }), api.orders.list().catch(() => [])]);   // orders are not available to technicians
+      // Keep the loading screen visible briefly so the app does not flash on fast connections.
+      const remaining = 2400 - (Date.now() - startedAt);
+      if (remaining > 0) await new Promise(resolve => window.setTimeout(resolve, remaining));
       setProducts(productList); setRepairs(repairList); setSales(netSales(saleList)); setOrders(orderList); setLoadState('ready');
     } catch (error) {
       if (error.status === 401) onLogout();
@@ -194,12 +198,15 @@ function Dashboard({ user, onLogout }) {
     api.products.list().then(setProducts, () => {});   // stock per variant, straight from the server
     return saved;
   };
+  // Loading and error screens are full-screen: nothing else (including the sidebar) is rendered until store data is ready.
+  if (loadState !== 'ready') {
+    return loadState === 'loading'
+      ? <LoadingScreen message="Loading your store data…" />
+      : <LoadError title="Could not load data" message="We could not load your store data. Check the connection, then try again." detail={loadError} onRetry={load} />;
+  }
   return <StockLimitProvider value={lowLimit}><ShopProvider value={shop}><AccountProvider value={{ user, onLogout, roleName: { admin: 'Store administrator', manager: 'Manager', cashier: 'Cashier', technician: 'Technician' }[user.role] || user.role }}><NotificationsProvider value={{ ...notifications, canEdit: user.role === 'admin' || user.role === 'manager' }}><div className="flex min-h-dvh">
     <Sidebar user={user} page={page} setPage={setPage} expanded={expanded} setExpanded={setExpanded} onLogout={onLogout} newOrders={orders.filter(order => order.status === 'new').length} />
-    {loadState !== 'ready' ? loadState === 'loading'
-      ? <LoadingScreen message="Loading your store data…" />
-      : <LoadError title="Could not load data" message="We could not load your store data. Check the connection, then try again." detail={loadError} onRetry={load} />
-    : page === 'dashboard' || (page === 'settings' && !canEditSettings) ? <DashboardOverview products={products} repairs={repairs} sales={sales} user={user} onLogout={onLogout} onNavigate={setPage} />
+    {page === 'dashboard' || (page === 'settings' && !canEditSettings) ? <DashboardOverview products={products} repairs={repairs} sales={sales} user={user} onLogout={onLogout} onNavigate={setPage} />
     : page === 'pos' ? <PosRegister products={products} cart={cart} setCart={setCart} held={held} setHeld={setHeld} cashier={user.name} onCheckout={checkout} onNotice={flash} cartOrder={cartOrder} onDetachOrder={() => setCartOrder(null)} />
     : page === 'orders' && user.role !== 'technician' ? <OrdersPage orders={orders} shop={shop} canEdit onNew={() => setOrderForm({})} onEdit={order => setOrderForm({ order })} onStatus={changeOrderStatus} onPay={takeOrderPayment} onNotice={flash} />
     : page === 'sales' ? <SalesPage onNotice={flash} canRefund={canEditSettings} onChanged={refreshData} />

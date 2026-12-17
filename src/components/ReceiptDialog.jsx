@@ -30,7 +30,7 @@ function ShopHeader() {
   const shop = useShop();
   return (
     <header className={cx('border-b border-dashed pb-3 text-center', dash)}>
-    <img src={shop.logo} alt="" className="mx-auto mb-1.5 block size-[58px] object-contain contrast-[1.15] grayscale" />
+    <img src={shop.logo} alt="" className="mx-auto mb-1.5 block size-[58px] object-contain print:grayscale print:contrast-[1.15]" />
     <h3 className="text-[17px] font-extrabold tracking-[.14em]">{shop.name}</h3>
     <p className="mt-0.5 text-[9.5px] text-[#444]">{shop.tagline}</p>
     {shop.address && <p className="mt-0.5 text-[9.5px] text-[#444]">{shop.address}</p>}
@@ -149,12 +149,39 @@ export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subh
   const renderReceipt = async () => {
     if (!receiptRef.current) throw new Error('The receipt is not ready yet');
     const node = receiptRef.current;
-    const options = { backgroundColor: '#ffffff', cacheBust: true, pixelRatio: 2 };
-    // Never let a blocked web-font/image request freeze the button - fall back to a font-skipping render.
-    let blob = await withTimeout(toBlob(node, options), 4500).catch(() => null);
-    if (!blob) blob = await withTimeout(toBlob(node, { backgroundColor: '#ffffff', pixelRatio: 2, skipFonts: true }), 4500).catch(() => null);
-    if (!blob) throw new Error('Could not create the receipt image. Try Print receipt instead.');
-    return blob;
+    // Wait for webfonts and receipt images so text metrics and the shop logo are final before measuring the receipt.
+    if (document.fonts?.ready) await withTimeout(document.fonts.ready, 1200).catch(() => {});
+    const images = [...node.querySelectorAll('img')];
+    await Promise.all(images.map(img => img.complete && img.naturalWidth
+      ? Promise.resolve()
+      : withTimeout(new Promise(resolve => { img.addEventListener('load', resolve, { once: true }); img.addEventListener('error', resolve, { once: true }); }), 2500).catch(() => {})));
+    // Inline images ourselves (no cache-busting query, which can break hosted image URLs). html-to-image drops an <img> if its own fetch fails.
+    const restores = [];
+    await Promise.all(images.map(async img => {
+      try {
+        const src = img.currentSrc || img.src;
+        if (!src || src.startsWith('data:')) return;
+        const response = await withTimeout(fetch(src, { credentials: 'same-origin' }), 2500);
+        if (!response.ok) return;
+        const blob = await response.blob();
+        const dataUrl = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(reader.error); reader.readAsDataURL(blob); });
+        const original = img.getAttribute('src');
+        img.src = dataUrl;
+        restores.push(() => { img.setAttribute('src', original || ''); });
+        if (img.decode) await img.decode().catch(() => {});
+      } catch { /* keep the original src and let html-to-image try */ }
+    }));
+    try {
+      // Let the inlined images and fonts settle, then capture the full scroll size so nothing is clipped at the bottom.
+      await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+      const width = Math.ceil(node.scrollWidth || node.clientWidth);
+      const height = Math.ceil(node.scrollHeight || node.clientHeight);
+      // Skip remote webfont embedding: fetching Google Fonts CSS can hang or fail (cross-origin), and the system fallback renders every label reliably.
+      const options = { backgroundColor: '#ffffff', cacheBust: false, pixelRatio: 2, width, height, skipFonts: true };
+      const blob = await withTimeout(toBlob(node, options), 6000).catch(() => null);
+      if (!blob) throw new Error('Could not create the receipt image. Try Print receipt instead.');
+      return blob;
+    } finally { restores.forEach(restore => restore()); }
   };
   const getReceiptBlob = () => {
     if (blobRef.current) return Promise.resolve(blobRef.current);
