@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // Clean URLs (History API) without a router library.
-//   /                 the public website         /shop, /product/<id>, /cart, /checkout, /track, /repair, /about
+//   /                 the public website         /shop, /product/<id>, /cart, /checkout, /track, /repair, /about, /receipt/<token>
 //   /admin/<page>     the staff app              dashboard, pos, sales, orders, products, repairs, settings
 // Every same-site <a href="/..."> is turned into a client-side navigation by installRouter(), so no page reloads.
 

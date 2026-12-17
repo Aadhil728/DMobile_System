@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowsLeftRight, Barcode, CheckCircle, ClockCounterClockwise, CreditCard, MagnifyingGlass, Minus, Money,
-  Camera, CaretRight, Package, Pause, Plus, Printer, ShoppingBag, ShoppingCart, Tag, Trash, WhatsappLogo, X,
+  Camera, CaretRight, Package, Pause, Plus, Printer, ShoppingBag, ShoppingCart, Tag, Trash, User, WhatsappLogo, X,
 } from '@phosphor-icons/react';
 import Thumb, { isAccessory } from './Thumb';
 import ReceiptDialog from './ReceiptDialog';
@@ -44,6 +44,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [customer, setCustomer] = useState('');
+  const [customerName, setCustomerName] = useState('');
   const [discountType, setDiscountType] = useState('%');
   const [discountValue, setDiscountValue] = useState('');
   const [method, setMethod] = useState('Card');
@@ -55,7 +56,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
   const [orderOpen, setOrderOpen] = useState(false);   // phones: the order panel slides over the catalogue
   // Paying for a WhatsApp order: its own reserved stock is available to this sale.
   const allow = id => cartOrder?.qty?.[id] || 0;
-  useEffect(() => { if (cartOrder) setCustomer(cartOrder.phone || ''); }, [cartOrder?.id]);
+  useEffect(() => { if (cartOrder) { setCustomer(cartOrder.phone || ''); setCustomerName(cartOrder.customer || ''); } }, [cartOrder?.id]);
 
   useEffect(() => { searchRef.current?.focus(); }, []);
   useEffect(() => {
@@ -170,7 +171,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
   const paymentValid = cart.length > 0 && (method === 'Card' || (method === 'Cash' && cashValue >= total) || (method === 'Split' && splitValue > 0 && splitValue < total));
 
   const resetTicket = () => {
-    setCustomer(''); setDiscountValue(''); setCashReceived(''); setSplitCash(''); setMethod('Card');
+    setCustomer(''); setCustomerName(''); setDiscountValue(''); setCashReceived(''); setSplitCash(''); setMethod('Card');
     window.requestAnimationFrame(() => searchRef.current?.focus());
   };
 
@@ -182,14 +183,14 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
 
   const hold = () => {
     if (!cart.length) return;
-    setHeld(list => [{ id: Date.now(), items: cart, customer, time: new Date() }, ...list]);
+    setHeld(list => [{ id: Date.now(), items: cart, customer, customerName, time: new Date() }, ...list]);
     setCart([]); resetTicket();
     onNotice('Sale put on hold');
   };
 
   const resume = entry => {
     if (cart.length) { onNotice('Finish or hold the current sale before resuming another'); return; }
-    setCart(entry.items); setCustomer(entry.customer);
+    setCart(entry.items); setCustomer(entry.customer || ''); setCustomerName(entry.customerName || '');
     setHeld(list => list.filter(item => item.id !== entry.id));
     setHeldOpen(false);
   };
@@ -201,11 +202,12 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
       const cashPaid = method === 'Cash' ? cashValue : method === 'Split' ? splitValue : 0;
       // The server recalculates prices, tax and stock; the client only sends what was chosen.
       const saved = await onCheckout({
-        items: cart.map(({ id, qty, imei }) => ({ id, qty, ...(imei ? { imei } : {}) })), customerPhone: customer.trim(),
+        items: cart.map(({ id, qty, imei }) => ({ id, qty, ...(imei ? { imei } : {}) })), customerPhone: customer.trim(), customerName: customerName.trim(),
         discount: Math.round(discount * 100) / 100, method, cash: cashPaid,
       });
       setReceipt({
-        ...saved, cashier, items: cart.map(line => ({ ...line, variantId: line.id })), customer: customer.trim(), time: saved.time,
+        ...saved, cashier, items: cart.map(line => ({ ...line, variantId: line.id })), customer: customer.trim(),
+        customerName: saved.customerName || customerName.trim(), time: saved.time,
         change: method === 'Cash' ? Math.max(0, cashValue - saved.total) : 0,
       });
       resetTicket(); setOrderOpen(false);
@@ -231,7 +233,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
           </button>
           {heldOpen && <div className="absolute right-0 top-[calc(100%+6px)] z-30 w-[280px] origin-top-right animate-pop rounded-[10px] border border-[#cbc7c5] bg-white p-1.5 shadow-pop">
             {held.length === 0 ? <p className="p-2.5 text-[11px] text-muted">No held sales</p> : held.map(entry => <button key={entry.id} onClick={() => resume(entry)} className="flex w-full items-center justify-between gap-2.5 rounded-[7px] p-2 text-left transition hover:bg-soft">
-              <span className="flex flex-col"><b className="text-[11px]">{entry.items.reduce((sum, item) => sum + item.qty, 0)} items · {money.format(entry.items.reduce((sum, item) => sum + item.price * item.qty, 0))}</b><small className="text-[10px] text-muted">{entry.customer || 'Walk-in'} · {entry.time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></span>
+              <span className="flex flex-col"><b className="text-[11px]">{entry.items.reduce((sum, item) => sum + item.qty, 0)} items · {money.format(entry.items.reduce((sum, item) => sum + item.price * item.qty, 0))}</b><small className="text-[10px] text-muted">{entry.customerName || entry.customer || 'Walk-in'} · {entry.time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></span>
               <i className="text-[10px] font-bold not-italic text-gold-dark">Resume</i>
             </button>)}
           </div>}
@@ -302,10 +304,16 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
       {cartOrder && <div className="mx-5 mb-2.5 flex items-center gap-2 rounded-lg border border-[#c5d8ff] bg-[#eef4ff] px-3 py-2 text-[12px] text-[#0b3a7a]">
         <WhatsappLogo size={16} weight="fill" className="shrink-0" /><span className="min-w-0 flex-1 truncate">Paying for WhatsApp order <b className="font-semibold">#WA-{cartOrder.number}</b> · {cartOrder.customer}</span>
         <button onClick={onDetachOrder} className="shrink-0 rounded-md px-1.5 py-1 text-[11px] underline-offset-2 hover:underline">Detach</button></div>}
-      <label className={cx(fieldShell, 'mx-5 mb-2.5 h-[38px]')}>
-        <WhatsappLogo size={17} className="shrink-0 text-[#1f9d55]" />
-        <input type="tel" value={customer} onChange={event => setCustomer(event.target.value)} placeholder="Customer WhatsApp (optional)" aria-label="Customer WhatsApp" className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[#8b8887]" />
-      </label>
+      <div className="mx-5 mb-2.5 grid grid-cols-2 gap-2">
+        <label className={cx(fieldShell, 'h-[38px] min-w-0')}>
+          <User size={15} className="shrink-0 text-muted" />
+          <input value={customerName} onChange={event => setCustomerName(event.target.value)} placeholder="Name" aria-label="Customer name (optional)" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[#8b8887]" />
+        </label>
+        <label className={cx(fieldShell, 'h-[38px] min-w-0')}>
+          <WhatsappLogo size={15} className="shrink-0 text-[#1f9d55]" />
+          <input type="tel" value={customer} onChange={event => setCustomer(event.target.value)} placeholder="Phone" aria-label="Customer phone (optional)" className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[#8b8887]" />
+        </label>
+      </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto border-y border-line">
         {cart.length === 0

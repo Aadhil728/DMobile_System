@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { pool, withTransaction } from '../db.js';
 import { notify } from '../notifications.js';
 import { assertAvailable, bad, loadVariants, priceItems, reservedSql } from '../orders.js';
+import { SHOP_DEFAULTS } from './settings.js';
 
 // Unauthenticated: this is what the shop's public order link talks to. Keep it small and defensive.
 const router = Router();
@@ -44,6 +45,38 @@ router.get('/catalogue', async (_req, res, next) => {
     })).filter(product => product.variants.length);
     res.set('Cache-Control', 'no-store');
     res.json({ data: { shop: { name: shop.value.name || 'DMobile', tagline: shop.value.tagline || '', logo: shop.value.logo || '/logo.jpeg', whatsapp: shop.value.whatsapp || '+94 78 284 6006', phone: shop.value.phone || '', address: shop.value.address || 'DMobile shop location', mapsUrl: shop.value.mapsUrl || 'https://maps.app.goo.gl/VvGib5egPQe6vf81A' }, products } });
+  } catch (error) { next(error); }
+});
+
+// ---- Customer receipt link: /receipt/<token> (no login, the random token is the proof) ----
+router.get('/receipts/:token', async (req, res, next) => {
+  try {
+    const token = String(req.params.token || '').toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(token)) throw bad('Receipt not found', 404);
+    const { rows: [sale] } = await pool.query(
+      `SELECT s.sale_number, s.completed_at, s.subtotal::float8 AS subtotal, s.discount_amount::float8 AS discount, s.tax_amount::float8 AS tax, s.total::float8 AS total,
+         COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.sale_id=s.id AND p.method='cash'),0)::float8 AS cash,
+         COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.sale_id=s.id AND p.method<>'cash'),0)::float8 AS card,
+         (SELECT c.phone FROM customers c WHERE c.id=s.customer_id) AS customer,
+         (SELECT c.name FROM customers c WHERE c.id=s.customer_id) AS customer_name,
+         (SELECT u.name FROM users u WHERE u.id=s.created_by) AS cashier,
+         COALESCE((SELECT SUM(r.amount) FROM sale_returns r WHERE r.sale_id=s.id),0)::float8 AS refunded,
+         COALESCE((SELECT json_agg(json_build_object('number',r.return_number,'time',r.created_at,'amount',r.amount::float8,'method',INITCAP(r.method::text)) ORDER BY r.created_at) FROM sale_returns r WHERE r.sale_id=s.id),'[]'::json) AS refunds,
+         COALESCE((SELECT json_agg(json_build_object('itemId',si.id,'returned',COALESCE((SELECT SUM(ri.quantity) FROM sale_return_items ri WHERE ri.sale_item_id=si.id),0)::int,'id',si.product_id,'variantId',si.variant_id,'name',pr.name,'label',v.label,'imei',si.imei,'qty',si.quantity,'price',si.unit_price::float8) ORDER BY si.id) FROM sale_items si JOIN products pr ON pr.id=si.product_id JOIN product_variants v ON v.id=si.variant_id WHERE si.sale_id=s.id),'[]'::json) AS items
+       FROM sales s WHERE s.public_token=$1 AND s.status='completed'`, [token]);
+    if (!sale) throw bad('Receipt not found', 404);
+    const { rows: [shopRow] } = await pool.query(`SELECT value FROM settings WHERE key='shop'`);
+    const saved = shopRow?.value || {};
+    const shop = {
+      name: saved.name || SHOP_DEFAULTS.name, tagline: saved.tagline || SHOP_DEFAULTS.tagline, logo: saved.logo || SHOP_DEFAULTS.logo,
+      address: saved.address || SHOP_DEFAULTS.address, phone: saved.phone || '', whatsapp: saved.whatsapp || SHOP_DEFAULTS.whatsapp,
+      mapsUrl: saved.mapsUrl || SHOP_DEFAULTS.mapsUrl, footer: saved.footer || SHOP_DEFAULTS.footer, note: saved.note || SHOP_DEFAULTS.note,
+    };
+    res.set('Cache-Control', 'no-store');
+    res.json({ data: { shop, sale: {
+      id: Number(sale.sale_number), time: sale.completed_at, subtotal: sale.subtotal, discount: sale.discount, tax: sale.tax, total: sale.total,
+      cash: sale.cash, card: sale.card, customer: sale.customer || '', customerName: sale.customer_name || '', cashier: sale.cashier || '', refunded: sale.refunded, refunds: sale.refunds, items: sale.items,
+    } } });
   } catch (error) { next(error); }
 });
 

@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle, Printer, WhatsappLogo, X } from '@phosphor-icons/react';
+import { ChatText, Check, CheckCircle, Copy, Printer, WhatsappLogo, X } from '@phosphor-icons/react';
 import { toBlob } from 'html-to-image';
 import { money } from '../utils/money';
 import { useShop } from '../utils/shop';
 import { waLink } from '../utils/whatsapp';
+import { smsLink } from '../utils/sms';
 import { Backdrop, Dialog } from './Modal';
 import { btnPrimary, btnSecondary, iconBtn, cx } from '../ui';
 
@@ -18,6 +19,12 @@ const plain = value => money.format(value).replace('LKR', '').trim();
 
 const dash = 'border-[#777]';
 const Row = ({ label, children, className = '' }) => <div className={cx('flex justify-between gap-2.5', className)}><span>{label}</span><b className="font-normal">{children}</b></div>;
+const customerLines = sale => {
+  const name = (sale.customerName || '').trim();
+  const phone = (sale.customer || '').trim();
+  if (name) return [['Customer', name], phone && ['Phone', phone]];
+  return phone ? [['Customer', phone]] : [];
+};
 
 function ShopHeader() {
   const shop = useShop();
@@ -39,13 +46,13 @@ export function Receipt({ sale }) {
   const time = new Date(sale.time);
   const units = sale.items.reduce((sum, item) => sum + item.qty, 0);
   const paid = [['Cash', sale.cash], ['Card', sale.card]].filter(([, amount]) => amount > 0);
-  const meta = [['Receipt', `#DM-${sale.id}`], ['Date', dateText(time)], ['Time', timeText(time)], sale.cashier && ['Cashier', sale.cashier], sale.customer && ['Customer', sale.customer]].filter(Boolean);
+  const meta = [['Receipt', `#DM-${sale.id}`], ['Date', dateText(time)], ['Time', timeText(time)], sale.cashier && ['Cashier', sale.cashier], ...customerLines(sale)].filter(Boolean);
   const small = 'block text-[9.5px] leading-[1.45] text-[#555]';
   return <div className="mx-auto w-full max-w-[302px] bg-white px-4 pb-4 pt-[18px] text-[11px] leading-[1.45] text-[#111] shadow-[0_2px_10px_rgba(0,0,0,.12)] print:w-[80mm] print:max-w-none print:px-5 print:pb-6 print:pt-4 print:shadow-none">
     <ShopHeader />
     <div className="mb-2 mt-3 text-center text-[10px] font-bold tracking-[.2em]">SALES RECEIPT</div>
     <dl className={cx('mb-2.5 grid gap-0.5 border-b border-dashed pb-2.5', dash)}>
-      {meta.map(([label, value]) => <div key={label} className="flex justify-between gap-2.5"><dt className="text-[#555]">{label}</dt><dd className="text-right font-normal">{value}</dd></div>)}
+      {meta.map(([label, value]) => <div key={label} className="flex justify-between gap-2.5"><dt className="shrink-0 text-[#555]">{label}</dt><dd className="max-w-[68%] break-words text-right font-normal">{value}</dd></div>)}
     </dl>
     <table className="w-full min-w-0 border-collapse">
       <thead><tr>{['Item', 'Qty', 'Amount'].map((head, index) => <th key={head} className={cx('border-0 bg-transparent pb-[5px] text-left text-[9px] font-bold uppercase tracking-[.08em] text-[#555]', index > 0 && 'whitespace-nowrap pl-2 text-right')}>{head}</th>)}</tr></thead>
@@ -82,13 +89,13 @@ export function Receipt({ sale }) {
 export function RefundSlip({ sale, refund }) {
   const time = new Date(refund.time);
   const lines = refund.items.map(entry => ({ ...sale.items.find(item => item.itemId === entry.itemId), ...entry })).filter(line => line.name);
-  const meta = [['Refund', `#RF-${refund.number}`], ['Original receipt', `#DM-${sale.id}`], ['Date', dateText(time)], ['Time', timeText(time)], refund.cashier && ['Processed by', refund.cashier], sale.customer && ['Customer', sale.customer]].filter(Boolean);
+  const meta = [['Refund', `#RF-${refund.number}`], ['Original receipt', `#DM-${sale.id}`], ['Date', dateText(time)], ['Time', timeText(time)], refund.cashier && ['Processed by', refund.cashier], ...customerLines(sale)].filter(Boolean);
   const small = 'block text-[9.5px] leading-[1.45] text-[#555]';
   return <div className="mx-auto w-full max-w-[302px] bg-white px-4 pb-4 pt-[18px] text-[11px] leading-[1.45] text-[#111] shadow-[0_2px_10px_rgba(0,0,0,.12)] print:w-[80mm] print:max-w-none print:px-5 print:pb-6 print:pt-4 print:shadow-none">
     <ShopHeader />
     <div className="mb-2 mt-3 text-center text-[10px] font-bold tracking-[.2em]">REFUND RECEIPT</div>
     <dl className={cx('mb-2.5 grid gap-0.5 border-b border-dashed pb-2.5', dash)}>
-      {meta.map(([label, value]) => <div key={label} className="flex justify-between gap-2.5"><dt className="text-[#555]">{label}</dt><dd className="text-right font-normal">{value}</dd></div>)}
+      {meta.map(([label, value]) => <div key={label} className="flex justify-between gap-2.5"><dt className="shrink-0 text-[#555]">{label}</dt><dd className="max-w-[68%] break-words text-right font-normal">{value}</dd></div>)}
     </dl>
     <table className="w-full min-w-0 border-collapse">
       <thead><tr>{['Returned item', 'Qty', 'Amount'].map((head, index) => <th key={head} className={cx('border-0 bg-transparent pb-[5px] text-left text-[9px] font-bold uppercase tracking-[.08em] text-[#555]', index > 0 && 'whitespace-nowrap pl-2 text-right')}>{head}</th>)}</tr></thead>
@@ -107,14 +114,38 @@ export function RefundSlip({ sale, refund }) {
 /** Preview dialog with Print. A separate copy is rendered outside the app so printing gives one clean page. */
 export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subheading, primary, slip, extra }) {
   const body = slip || <Receipt sale={sale} />;
+  const shop = useShop();
   const receiptRef = useRef(null);
   const blobRef = useRef(null);
   const pendingRef = useRef(null);
   const [sharing, setSharing] = useState(false);
-  const [shareNote, setShareNote] = useState('');
+  const [note, setNote] = useState({ text: '', wa: false });
+  const [copied, setCopied] = useState(false);
   const units = sale.items.reduce((sum, item) => sum + item.qty, 0);
   const customer = (sale.customer || '').trim();
+  const customerName = (sale.customerName || '').trim();
+  const firstName = customerName.split(/\s+/)[0] || '';
   const whatsappText = customer ? `Hi, thank you for shopping with us. Receipt #DM-${sale.id}: ${units} item${units === 1 ? '' : 's'}, total ${money.format(sale.total)}.` : '';
+  const receiptUrl = sale.publicToken ? `${window.location.origin}/receipt/${sale.publicToken}` : '';
+  const smsTotal = money.format(sale.total).replace(/[\u00a0\u202f]/g, ' ');
+  const smsMessage = receiptUrl ? `${firstName ? `Hello, ${firstName}` : 'Hello,'}\nInv. Total : ${smsTotal}\n${receiptUrl}\nThank you for shopping with ${shop.name}.` : '';
+  const sendSms = () => {
+    if (!smsMessage) return;
+    setNote({ text: 'Opening your Messages app. Tap Send to deliver the receipt link.', wa: false });
+    window.location.href = smsLink(customer, smsMessage);
+  };
+  const copyMessage = async () => {
+    if (!smsMessage) return;
+    try {
+      await navigator.clipboard.writeText(smsMessage);
+      setCopied(true);
+      setNote({ text: 'Receipt message copied. Paste it into a message to the customer.', wa: false });
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Copy this receipt message and send it to the customer', smsMessage);
+      setNote({ text: 'Receipt message is ready to copy.', wa: false });
+    }
+  };
   const renderReceipt = async () => {
     if (!receiptRef.current) throw new Error('The receipt is not ready yet');
     const node = receiptRef.current;
@@ -140,7 +171,7 @@ export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subh
   }, [sale.id, customer, slip]);
   const shareReceipt = async () => {
     if (sharing) return;
-    setSharing(true); setShareNote('');
+    setSharing(true); setNote({ text: '', wa: false });
     try {
       const blob = await getReceiptBlob();
       const file = new File([blob], `DMobile-receipt-DM-${sale.id}.png`, { type: 'image/png' });
@@ -149,7 +180,7 @@ export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subh
       if (canShareFile) {
         try {
           await navigator.share({ files: [file], title: `DMobile receipt #DM-${sale.id}`, text: whatsappText });
-          setShareNote('Receipt image shared.');
+          setNote({ text: 'Receipt image shared.', wa: false });
           return;
         } catch (error) {
           if (error?.name === 'AbortError') return;   // the share sheet was closed without sharing
@@ -170,25 +201,30 @@ export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subh
       document.body.appendChild(link); link.click(); link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 2000);
       window.open(waLink(customer, ''), '_blank', 'noopener,noreferrer');
-      setShareNote(copied ? 'Receipt image copied and downloaded. Paste it (Ctrl+V) into the WhatsApp chat and send.' : 'Receipt image downloaded. Attach the PNG file in the WhatsApp chat and send.');
+      setNote({ text: copied ? 'Receipt image copied and downloaded. Paste it (Ctrl+V) into the WhatsApp chat and send.' : 'Receipt image downloaded. Attach the PNG file in the WhatsApp chat and send.', wa: true });
     } catch (error) {
       if (error?.name !== 'AbortError') window.alert(error?.message || 'Could not share the receipt');
     } finally { setSharing(false); }
   };
   return <>
     <Backdrop onMouseDown={event => event.target === event.currentTarget && onClose()}>
-      <Dialog className="flex max-h-[calc(100dvh-32px)] w-[min(400px,100%)] flex-col gap-3 !rounded-2xl p-[18px] shadow-[0_24px_70px_rgba(0,0,0,.28)]" role="dialog" aria-label={heading}>
-        <div className="flex items-start justify-between gap-2.5">
+      <Dialog className="flex max-h-[calc(100dvh-32px)] w-[min(400px,100%)] flex-col gap-3 overflow-hidden !rounded-2xl p-[18px] shadow-[0_24px_70px_rgba(0,0,0,.28)]" role="dialog" aria-label={heading}>
+        <div className="flex shrink-0 items-start justify-between gap-2.5">
           <div className="flex flex-col items-start gap-0.5">{primary && <CheckCircle weight="fill" className="mb-1 size-[34px] text-[#1f9d55]" />}<b className="text-[16px] font-bold">{heading}</b>{subheading && <small className="text-[11.5px] text-muted">{subheading}</small>}</div>
           {!primary && <button className={iconBtn} onClick={onClose} aria-label="Close"><X /></button>}
         </div>
-        <div className="overflow-auto rounded-xl bg-[#ece9e7] p-4"><div ref={receiptRef}>{body}</div></div>
+        <div className="min-h-0 overflow-auto rounded-xl bg-[#ece9e7] p-4"><div ref={receiptRef}>{body}</div></div>
         {extra}
         {customer && !slip && <>
-          <button type="button" onClick={shareReceipt} disabled={sharing} className={cx(btnSecondary, 'h-11 w-full')}><WhatsappLogo size={18} className="text-[#1f9d55]" /> {sharing ? 'Preparing receipt…' : 'Send receipt image on WhatsApp'}</button>
-          {shareNote && <p className="-mt-1 text-center text-[11px] leading-[16px] text-muted" role="status">{shareNote}{!shareNote.startsWith('Receipt image shared') && <> <a href={waLink(customer, '')} target="_blank" rel="noreferrer" className="font-medium text-ink underline underline-offset-2">Open WhatsApp chat</a></>}</p>}
+          <button type="button" onClick={sendSms} disabled={!receiptUrl} className={cx(btnSecondary, 'h-11 w-full shrink-0')}><ChatText size={18} /> {receiptUrl ? 'Send receipt link by SMS' : 'Receipt link not available'}</button>
+          <button type="button" onClick={shareReceipt} disabled={sharing} className={cx(btnSecondary, 'h-11 w-full shrink-0')}><WhatsappLogo size={18} className="text-[#1f9d55]" /> {sharing ? 'Preparing receipt…' : 'Send receipt image on WhatsApp'}</button>
+          {receiptUrl && <div className="-mt-1 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] leading-[16px] text-muted">
+            <button type="button" onClick={copyMessage} className="inline-flex items-center gap-1 underline underline-offset-2 transition hover:text-ink">{copied ? <Check size={12} /> : <Copy size={12} />}{copied ? 'Message copied' : 'Copy message'}</button>
+            <a href={receiptUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 transition hover:text-ink">Preview receipt page</a>
+          </div>}
+          {note.text && <p className="-mt-1 shrink-0 text-center text-[11px] leading-[16px] text-muted" role="status">{note.text}{note.wa && <> <a href={waLink(customer, '')} target="_blank" rel="noreferrer" className="font-medium text-ink underline underline-offset-2">Open WhatsApp chat</a></>}</p>}
         </>}
-        <div className="grid grid-cols-2 gap-2 [&>button]:h-11">
+        <div className="grid shrink-0 grid-cols-2 gap-2 [&>button]:h-11">
           <button className={btnSecondary} onClick={() => window.print()}><Printer /> Print receipt</button>
           {primary ? <button className={btnPrimary} onClick={primary.onClick}>{primary.icon}{primary.label}</button> : <button className={btnPrimary} onClick={onClose}>Close</button>}
         </div>

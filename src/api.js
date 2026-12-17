@@ -64,6 +64,7 @@ export const api = {
     track: (number, phone) => request(`/api/public/orders/track?${new URLSearchParams({ number, phone })}`),
     trackRepair: (number, phone) => request(`/api/public/repairs/track?${new URLSearchParams({ number, phone })}`),
     repair: body => request('/api/public/repairs', { method: 'POST', body }),
+    receipt: token => request(`/api/public/receipts/${encodeURIComponent(token)}`),
   },
   units: {
     lookup: imei => request(`/api/units/lookup?${new URLSearchParams({ imei })}`),

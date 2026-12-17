@@ -69,7 +69,7 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
     const needle = search.trim().toLowerCase().replace('#dm-', '');
     return sales
       .filter(sale => (method === 'All payments' || sale.method === method)
-        && (!needle || `${sale.id} ${sale.customer || ''} ${sale.cashier || ''} ${sale.items.map(item => `${item.name} ${item.label} ${item.code} ${item.imei || ''}`).join(' ')}`.toLowerCase().includes(needle)))
+        && (!needle || `${sale.id} ${sale.customerName || ''} ${sale.customer || ''} ${sale.cashier || ''} ${sale.items.map(item => `${item.name} ${item.label} ${item.code} ${item.imei || ''}`).join(' ')}`.toLowerCase().includes(needle)))
       .sort((a, b) => b.time.localeCompare(a.time));
   }, [sales, method, search]);
 
@@ -97,8 +97,8 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
     if (view === 'daily') {
       downloadCsv(`daily-sales-${range.from}-to-${range.to}.csv`, [['Date', 'Orders', 'Items sold', 'Discounts', 'Cash', 'Card', 'Refunds', 'Net revenue'], ...daily.map(row => [row.key, row.orders, row.units, row.discount, row.cash, row.card, row.refunds, row.revenue])]);
     } else {
-      downloadCsv(`sales-${range.from}-to-${range.to}.csv`, [['Order', 'Date', 'Time', 'Customer', 'Cashier', 'Items', 'Payment', 'Subtotal', 'Discount', 'Total', 'Refunded', 'Net'],
-        ...filtered.map(sale => { const time = new Date(sale.time); return [`DM-${sale.id}`, dayKey(time), time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), sale.customer || '', sale.cashier || '', sale.items.map(item => `${item.qty} x ${itemLabel(item)}`).join('; '), sale.method, sale.subtotal, sale.discount, sale.total, sale.refunded || 0, netTotal(sale)]; })]);
+      downloadCsv(`sales-${range.from}-to-${range.to}.csv`, [['Order', 'Date', 'Time', 'Customer', 'Phone', 'Cashier', 'Items', 'Payment', 'Subtotal', 'Discount', 'Total', 'Refunded', 'Net'],
+        ...filtered.map(sale => { const time = new Date(sale.time); const name = sale.customerName || ''; const phone = sale.customer || ''; return [`DM-${sale.id}`, dayKey(time), time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), name || phone, name ? phone : '', sale.cashier || '', sale.items.map(item => `${item.qty} x ${itemLabel(item)}`).join('; '), sale.method, sale.subtotal, sale.discount, sale.total, sale.refunded || 0, netTotal(sale)]; })]);
     }
     onNotice('Report downloaded');
   };
@@ -141,7 +141,7 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
       : state === 'error' ? <Empty title="Could not load sales" text="Check that the API server is running and change the date range to retry." />
       : view === 'orders' ? <DataTable label="Sales orders" minWidth={1000} cards={visible.length ? <ul className="flex flex-col border-t border-ink/[.08]">{visible.map(sale => { const time = new Date(sale.time); const first = sale.items[0]; return <li key={sale.id} className="flex items-center gap-2.5 border-b border-ink/[.07] px-3.5 py-2.5 last:border-b-0">
           <button type="button" onClick={() => setSelected(sale)} className="flex min-w-0 flex-1 flex-col text-left" aria-label={`View receipt #DM-${sale.id}`}>
-            <b className="text-[12px] font-medium leading-[17px]">#DM-{sale.id} <span className="font-normal text-muted">· {sale.customer || 'Walk-in'}</span></b>
+            <b className="text-[12px] font-medium leading-[17px]">#DM-{sale.id} <span className="font-normal text-muted">· {sale.customerName || sale.customer || 'Walk-in'}</span></b>
             <small className="truncate text-[11px] leading-[15px] text-muted">{first ? itemLabel(first) : '—'}{sale.items.length > 1 ? ` +${sale.items.length - 1} more` : ''}</small>
             <small className="text-[10px] leading-[14px] text-[#8b8887]">{time.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, {time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · {unitsOf(sale)} {unitsOf(sale) === 1 ? 'item' : 'items'}</small>
           </button>
@@ -157,7 +157,7 @@ export default function SalesPage({ onNotice, canRefund = false, onChanged }) {
         {visible.map(sale => { const time = new Date(sale.time); const first = sale.items[0]; return <Tr key={sale.id}>
           <Td><b className="whitespace-nowrap text-[12px] font-normal">#DM-{sale.id}</b></Td>
           <Td><CellCopy title={time.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} sub={time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} /></Td>
-          <Td>{sale.customer || <span className="text-[12px] text-muted">Walk-in</span>}</Td>
+          <Td>{sale.customerName || sale.customer ? <CellCopy title={sale.customerName || sale.customer} sub={sale.customerName && sale.customer ? sale.customer : ''} /> : <span className="text-[12px] text-muted">Walk-in</span>}</Td>
           <Td><CellCopy title={first ? itemLabel(first) : '—'} sub={`${unitsOf(sale)} ${unitsOf(sale) === 1 ? 'item' : 'items'}${sale.items.length > 1 ? ` · +${sale.items.length - 1} more line${sale.items.length > 2 ? 's' : ''}` : ''}`} /></Td>
           <Td><span className={cx('inline-flex items-center gap-[5px] rounded-full px-2.5 py-1 text-[11px] font-bold [&_svg]:size-[13px]', PAY[sale.method])}>{methodIcon[sale.method]}{sale.method}</span></Td>
           <Td>{sale.cashier || '—'}</Td>

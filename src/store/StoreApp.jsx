@@ -6,6 +6,8 @@ import ProductPage from './ProductPage';
 import { Cart, Checkout } from './Checkout';
 import Track from './Track';
 import Repair from './Repair';
+import PublicReceipt from './PublicReceipt';
+import { useLocation } from '../router';
 
 function Routes() {
   const { route } = useStore();
@@ -22,4 +24,9 @@ function Routes() {
 }
 
 /** The shop's public website (/). No login. Staff use the rest of the app. */
-export default function StoreApp() { return <StoreProvider><Routes /></StoreProvider>; }
+export default function StoreApp() {
+  const { pathname } = useLocation();
+  const receipt = pathname.match(/^\/receipt\/([^/]+)\/?$/);
+  if (receipt) return <PublicReceipt token={decodeURIComponent(receipt[1])} />;
+  return <StoreProvider><Routes /></StoreProvider>;
+}

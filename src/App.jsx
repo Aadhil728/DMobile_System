@@ -186,7 +186,7 @@ function Dashboard({ user, onLogout }) {
   const checkout = async payload => {
     const saved = await api.sales.create({ ...payload, ...(cartOrder ? { orderId: cartOrder.id } : {}) });
     const lines = cart.map(line => ({ id: line.productId, variantId: line.id, name: line.name, label: line.label, imei: line.imei, qty: line.qty, price: line.price }));
-    setSales(list => [...list, { id: saved.id, time: saved.time, total: saved.total, method: saved.method, items: lines }]);
+    setSales(list => [...list, { id: saved.id, time: saved.time, total: saved.total, method: saved.method, publicToken: saved.publicToken, customer: saved.customer || payload.customerPhone || '', customerName: saved.customerName || payload.customerName || '', items: lines }]);
     setCart([]);
     if (cartOrder) { flash(`WhatsApp order #WA-${cartOrder.number} completed`); setCartOrder(null); }
     api.orders.list().then(setOrders, () => {});
