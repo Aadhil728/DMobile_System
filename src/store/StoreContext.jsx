@@ -28,7 +28,7 @@ export function StoreProvider({ children }) {
   useEffect(() => { load(); const timer = setInterval(load, 120000); return () => clearInterval(timer); }, [load]);
   useEffect(() => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch { /* private mode: the basket just will not persist */ } }, [cart]);
 
-  const shop = state.data?.shop || { name: 'DMobile', tagline: '', logo: '/logo.jpeg', whatsapp: '+94 78 284 6006', phone: '', address: '', mapsUrl: 'https://maps.app.goo.gl/VvGib5egPQe6vf81A' };
+  const shop = state.data?.shop || { name: 'DMobile', tagline: '', logo: '/logo.jpeg', whatsapp: '+94 78 284 6006', phone: '', address: 'DMobile shop location', mapsUrl: 'https://maps.app.goo.gl/VvGib5egPQe6vf81A' };
   const products = state.data?.products || [];
   const variantIndex = useMemo(() => new Map(products.flatMap(product => product.variants.map(variant => [variant.id, { variant, product }]))), [products]);
 

@@ -1,8 +1,9 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle, Printer, X } from '@phosphor-icons/react';
+import { CheckCircle, Printer, WhatsappLogo, X } from '@phosphor-icons/react';
 import { money } from '../utils/money';
 import { useShop } from '../utils/shop';
+import { waLink } from '../utils/whatsapp';
 import { Backdrop, Dialog } from './Modal';
 import { btnPrimary, btnSecondary, iconBtn, cx } from '../ui';
 
@@ -21,6 +22,7 @@ function ShopHeader() {
     <h3 className="text-[17px] font-extrabold tracking-[.14em]">{shop.name}</h3>
     <p className="mt-0.5 text-[9.5px] text-[#444]">{shop.tagline}</p>
     {shop.address && <p className="mt-0.5 text-[9.5px] text-[#444]">{shop.address}</p>}
+    {shop.mapsUrl && <p className="mt-0.5 break-all text-[8.5px] text-[#555]">{shop.mapsUrl}</p>}
     {(shop.phone || shop.whatsapp) && <p className="mt-0.5 text-[9.5px] text-[#444]">{[shop.phone && `Tel ${shop.phone}`, shop.whatsapp && `WhatsApp ${shop.whatsapp}`].filter(Boolean).join(' · ')}</p>}
   </header>
   );
@@ -100,6 +102,8 @@ export function RefundSlip({ sale, refund }) {
 /** Preview dialog with Print. A separate copy is rendered outside the app so printing gives one clean page. */
 export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subheading, primary, slip, extra }) {
   const body = slip || <Receipt sale={sale} />;
+  const units = sale.items.reduce((sum, item) => sum + item.qty, 0);
+  const whatsappText = sale.customer ? `Hi, thank you for shopping with us. Receipt #DM-${sale.id}: ${units} item${units === 1 ? '' : 's'}, total ${money.format(sale.total)}.` : '';
   return <>
     <Backdrop onMouseDown={event => event.target === event.currentTarget && onClose()}>
       <Dialog className="flex max-h-[calc(100dvh-32px)] w-[min(400px,100%)] flex-col gap-3 !rounded-2xl p-[18px] shadow-[0_24px_70px_rgba(0,0,0,.28)]" role="dialog" aria-label={heading}>
@@ -109,6 +113,7 @@ export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subh
         </div>
         <div className="overflow-auto rounded-xl bg-[#ece9e7] p-4">{body}</div>
         {extra}
+        {sale.customer && !slip && <a href={waLink(sale.customer, whatsappText)} target="_blank" rel="noreferrer" className={cx(btnSecondary, 'h-11 w-full')}><WhatsappLogo size={18} className="text-[#1f9d55]" /> Send receipt on WhatsApp</a>}
         <div className="grid grid-cols-2 gap-2 [&>button]:h-11">
           <button className={btnSecondary} onClick={() => window.print()}><Printer /> Print receipt</button>
           {primary ? <button className={btnPrimary} onClick={primary.onClick}>{primary.icon}{primary.label}</button> : <button className={btnPrimary} onClick={onClose}>Close</button>}

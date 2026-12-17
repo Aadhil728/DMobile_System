@@ -10,7 +10,7 @@ router.use(requireAuth);
 export const SHOP_DEFAULTS = {
   name: 'DMOBILE',
   tagline: 'Mobile phones · Accessories · Repairs',
-  address: '',
+  address: 'DMobile shop location',
   phone: '',
   whatsapp: '+94 78 284 6006',
   mapsUrl: 'https://maps.app.goo.gl/VvGib5egPQe6vf81A',
@@ -22,6 +22,7 @@ export const SHOP_DEFAULTS = {
 const read = async () => {
   const { rows } = await pool.query(`SELECT value FROM settings WHERE key='shop'`);
   const shop = { ...SHOP_DEFAULTS, ...(rows[0]?.value || {}) };
+  if (!shop.address) shop.address = SHOP_DEFAULTS.address;
   if (!shop.whatsapp) shop.whatsapp = SHOP_DEFAULTS.whatsapp;
   if (!shop.mapsUrl) shop.mapsUrl = SHOP_DEFAULTS.mapsUrl;
   if (shop.logo === '/UI%20Design/Logo.jpeg') shop.logo = SHOP_DEFAULTS.logo;   // old default path

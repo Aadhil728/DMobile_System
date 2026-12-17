@@ -262,14 +262,14 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
             const multi = product.variants.length > 1;
             const low = product.stock <= limit || product.variants.some(variant => variant.stock > 0 && variant.stock <= limit);
             return <button key={product.id} disabled={out} onClick={() => chooseProduct(product)} aria-label={`${multi ? 'Choose a variant of' : 'Add'} ${product.name}, ${money.format(product.price)}`}
-              className={cx('relative flex flex-col items-stretch gap-[3px] rounded-[14px] border-[1.5px] p-2.5 pb-3 text-left transition duration-200 enabled:hover:-translate-y-0.5 enabled:hover:border-ink enabled:hover:shadow-[0_8px_22px_rgba(31,27,24,.1)] enabled:active:scale-[.975]',
+              className={cx('relative flex flex-col items-stretch gap-[3px] rounded-[14px] border-[1.5px] p-2.5 pb-3 text-left transition duration-200 enabled:hover:-translate-y-0.5 enabled:hover:border-ink enabled:hover:shadow-[0_8px_22px_rgba(31,27,24,.1)] enabled:active:scale-[.975] max-[520px]:p-2 max-[520px]:pb-2.5',
                 qty ? 'border-gold bg-[#fffbf0]' : 'border-line bg-white', out && 'cursor-not-allowed opacity-55')}>
-              <span className="relative mb-2 block">
-                <Thumb size="fill" src={product.imageUrl} name={product.name} accessory={isAccessory(product)} />
+              <span className="relative mb-2 block max-[520px]:mb-1">
+                <Thumb size="fill" src={product.imageUrl} name={product.name} accessory={isAccessory(product)} className="max-[520px]:!aspect-[16/11] max-[520px]:[&_img]:!object-cover max-[520px]:[&_img]:!p-0" />
                 <em className={cx('absolute left-2 top-2 whitespace-nowrap rounded-full px-2 py-[5px] text-[10px] font-bold not-italic leading-none', stockTone[out ? 'out' : low ? 'low' : 'ok'])}>{out ? 'Out of stock' : `${product.stock} left`}</em>
                 {qty > 0 && <span className="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-ink px-[7px] text-[11px] font-bold text-white shadow-[0_2px_6px_rgba(0,0,0,.25)]">{qty}</span>}
               </span>
-              <b className="px-0.5 text-[13px] leading-[19px]">{product.name}</b>
+              <b className="line-clamp-2 px-0.5 text-[13px] leading-[18px]">{product.name}</b>
               <small className="line-clamp-1 px-0.5 text-[11px] leading-4 text-muted">{multi ? product.detail : [product.variants[0]?.label, product.detail].filter(Boolean).join(' · ')}</small>
               <span className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-0.5">
                 <strong className="inline-flex items-baseline gap-[5px] whitespace-nowrap font-ios-head text-[13px] font-semibold tabular-nums">{product.priceMax > product.price && <i className="text-[10px] font-medium not-italic text-muted">From</i>}{money.format(product.price)}</strong>

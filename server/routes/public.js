@@ -43,7 +43,7 @@ router.get('/catalogue', async (_req, res, next) => {
       variants: row.variants.map(variant => ({ id: variant.id, label: variant.label, options: variant.options || {}, price: variant.price, imageUrl: variant.imageUrl, max: Math.min(variant.available, 10), soldOut: variant.available <= 0 })),
     })).filter(product => product.variants.length);
     res.set('Cache-Control', 'no-store');
-    res.json({ data: { shop: { name: shop.value.name || 'DMobile', tagline: shop.value.tagline || '', logo: shop.value.logo || '/logo.jpeg', whatsapp: shop.value.whatsapp || '+94 78 284 6006', phone: shop.value.phone || '', address: shop.value.address || '', mapsUrl: shop.value.mapsUrl || 'https://maps.app.goo.gl/VvGib5egPQe6vf81A' }, products } });
+    res.json({ data: { shop: { name: shop.value.name || 'DMobile', tagline: shop.value.tagline || '', logo: shop.value.logo || '/logo.jpeg', whatsapp: shop.value.whatsapp || '+94 78 284 6006', phone: shop.value.phone || '', address: shop.value.address || 'DMobile shop location', mapsUrl: shop.value.mapsUrl || 'https://maps.app.goo.gl/VvGib5egPQe6vf81A' }, products } });
   } catch (error) { next(error); }
 });
 

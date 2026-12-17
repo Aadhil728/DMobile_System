@@ -5,7 +5,7 @@ import { cx } from '../ui';
 import { tH2 } from './parts';
 
 // PLACEHOLDER: replace by filling Settings (Shop address, Phone, WhatsApp)
-export const PLACEHOLDER = { address: 'Shop address - to be added', phone: '07X XXX XXXX', whatsapp: 'WhatsApp number - to be added' };
+export const PLACEHOLDER = { address: 'Open shop location in Google Maps', phone: '07X XXX XXXX', whatsapp: '+94 78 284 6006' };
 
 export function StepHead({ title, hint, id }) {
   return <div className="mb-3 flex flex-col gap-1"><h2 id={id} className={tH2}>{title}</h2><p className="text-[13px] text-[#6b6867]">{hint}</p></div>;

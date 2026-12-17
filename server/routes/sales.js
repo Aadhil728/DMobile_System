@@ -131,7 +131,7 @@ router.post('/', async (req, res, next) => {
       if (cash > 0) await client.query(`INSERT INTO payments(sale_id,method,amount,created_by) VALUES($1,'cash',$2,$3)`, [created.id, cash, req.user.sub]);
       if (card > 0) await client.query(`INSERT INTO payments(sale_id,method,amount,created_by) VALUES($1,'card',$2,$3)`, [created.id, card, req.user.sub]);
       if (order) await client.query(`UPDATE whatsapp_orders SET status='completed',sale_id=$2,completed_at=now(),updated_at=now() WHERE id=$1`, [order.id, created.id]);
-      return { id: Number(created.sale_number), time: created.completed_at, subtotal, discount, tax, total, method: input.method, cash, card, _lines: lines };
+      return { id: Number(created.sale_number), time: created.completed_at, subtotal, discount, tax, total, method: input.method, cash, card, customer: input.customerPhone, _lines: lines };
     });
     // Notifications must never fail a sale that has already been recorded.
     try {
