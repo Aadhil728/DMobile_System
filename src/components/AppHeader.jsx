@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SignOut } from '@phosphor-icons/react';
+import { ArrowClockwise, SignOut } from '@phosphor-icons/react';
 import NotificationBell from './NotificationBell';
 import { useAccount } from '../utils/account';
 import { useShop } from '../utils/shop';
+import { usePwa } from '../utils/pwa';
 
 /** Fixed top bar shown on every staff page: shop logo (phones), notifications and the signed-in person. */
 export default function AppHeader() {
   const shop = useShop();
   const { user, roleName, onLogout } = useAccount();
+  const { refresh } = usePwa();
+  const askRefresh = () => { if (window.confirm('Refresh DMobile now? Any unsaved sale or form changes will be lost.')) refresh(); };
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -25,6 +28,7 @@ export default function AppHeader() {
     </a>
     <div className="flex items-center gap-2">
       <NotificationBell buttonClass="!size-9 !border-ios-line/40 !bg-ios-card shadow-sm" />
+      <button type="button" onClick={askRefresh} aria-label="Refresh application" title="Refresh application" className="grid size-9 place-items-center rounded-full border border-ios-line/40 bg-ios-card text-ios-text shadow-sm transition active:scale-95 min-[721px]:hidden"><ArrowClockwise size={18} /></button>
       <div ref={ref} className="relative">
         <button type="button" onClick={() => setOpen(value => !value)} aria-label={`Account: ${user?.name || ''}`} aria-expanded={open} title={user?.name}
           className="grid size-9 place-items-center rounded-full bg-ios-primary text-[13px] font-semibold text-white shadow-sm transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ios-primary">{initials}</button>

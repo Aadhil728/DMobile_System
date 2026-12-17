@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CaretLeft, CaretRight, DotsThreeCircle, DownloadSimple, Export, Gear, Package, Receipt, ShoppingCart, SignOut, SquaresFour, Wrench, WhatsappLogo } from '@phosphor-icons/react';
+import { ArrowClockwise, CaretLeft, CaretRight, DotsThreeCircle, DownloadSimple, Export, Gear, Package, Receipt, ShoppingCart, SignOut, SquaresFour, Wrench, WhatsappLogo } from '@phosphor-icons/react';
 import Brand from './Brand';
 import { Backdrop, Dialog } from './Modal';
 import { usePwa } from '../utils/pwa';
@@ -44,6 +44,7 @@ function MoreSheet({ user, page, setPage, onLogout, newOrders, onClose }) {
       <div className="flex flex-col p-2">
         {user.role !== 'technician' && <button className={cx(row, page === 'orders' && 'bg-soft')} onClick={() => go('orders')}><WhatsappLogo size={20} /> WhatsApp orders{newOrders > 0 && <i className="ml-auto rounded-full bg-gold px-2 py-0.5 text-[11px] not-italic text-[#1a1200]">{newOrders}</i>}</button>}
         {(user.role === 'admin' || user.role === 'manager') && <button className={cx(row, page === 'settings' && 'bg-soft')} onClick={() => go('settings')}><Gear size={20} /> Settings</button>}
+        <button className={row} onClick={() => { if (window.confirm('Refresh DMobile now? Any unsaved sale or form changes will be lost.')) pwa.refresh(); }}><ArrowClockwise size={20} /> Refresh application</button>
         {pwa.canInstall && <button className={row} onClick={() => { pwa.install(); onClose(); }}><DownloadSimple size={20} /> Install DMobile on this device</button>}
         {pwa.ios && <p className="flex items-start gap-3 px-3 py-2.5 text-[12px] leading-[18px] text-muted"><Export size={20} className="shrink-0 text-ink" /><span>To install on iPhone or iPad: tap <b className="text-ink">Share</b> in Safari, then <b className="text-ink">Add to Home Screen</b>.</span></p>}
         <button className={cx(row, 'text-danger')} onClick={() => { onClose(); onLogout(); }}><SignOut size={20} /> Sign out</button>
@@ -72,6 +73,7 @@ export default function Sidebar({ user, page, setPage, expanded, setExpanded, on
       </nav>
     </div>
     <div className="flex flex-col gap-[3px] max-[720px]:hidden">
+      <Nav icon={<ArrowClockwise />} text="Refresh application" expanded={expanded} onClick={() => { if (window.confirm('Refresh DMobile now? Any unsaved sale or form changes will be lost.')) pwa.refresh(); }} />
       {pwa.canInstall && <Nav icon={<DownloadSimple />} text="Install app" expanded={expanded} onClick={pwa.install} />}
       {(user.role === 'admin' || user.role === 'manager') && <Nav icon={<Gear />} text="Settings" active={page === 'settings'} expanded={expanded} onClick={() => setPage('settings')} />}
       <div className={cx('mt-1 flex min-h-[42px] items-center gap-2 border-t border-line px-[5px] py-1', !expanded && 'justify-center px-0')}>

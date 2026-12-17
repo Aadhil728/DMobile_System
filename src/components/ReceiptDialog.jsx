@@ -1,12 +1,17 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle, Printer, WhatsappLogo, X } from '@phosphor-icons/react';
+import { toBlob } from 'html-to-image';
 import { money } from '../utils/money';
 import { useShop } from '../utils/shop';
 import { waLink } from '../utils/whatsapp';
 import { Backdrop, Dialog } from './Modal';
 import { btnPrimary, btnSecondary, iconBtn, cx } from '../ui';
 
+const withTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => { window.setTimeout(() => reject(new Error('timeout')), ms); }),
+]);
 const dateText = date => date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 const timeText = date => date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const plain = value => money.format(value).replace('LKR', '').trim();
@@ -102,8 +107,74 @@ export function RefundSlip({ sale, refund }) {
 /** Preview dialog with Print. A separate copy is rendered outside the app so printing gives one clean page. */
 export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subheading, primary, slip, extra }) {
   const body = slip || <Receipt sale={sale} />;
+  const receiptRef = useRef(null);
+  const blobRef = useRef(null);
+  const pendingRef = useRef(null);
+  const [sharing, setSharing] = useState(false);
+  const [shareNote, setShareNote] = useState('');
   const units = sale.items.reduce((sum, item) => sum + item.qty, 0);
-  const whatsappText = sale.customer ? `Hi, thank you for shopping with us. Receipt #DM-${sale.id}: ${units} item${units === 1 ? '' : 's'}, total ${money.format(sale.total)}.` : '';
+  const customer = (sale.customer || '').trim();
+  const whatsappText = customer ? `Hi, thank you for shopping with us. Receipt #DM-${sale.id}: ${units} item${units === 1 ? '' : 's'}, total ${money.format(sale.total)}.` : '';
+  const renderReceipt = async () => {
+    if (!receiptRef.current) throw new Error('The receipt is not ready yet');
+    const node = receiptRef.current;
+    const options = { backgroundColor: '#ffffff', cacheBust: true, pixelRatio: 2 };
+    // Never let a blocked web-font/image request freeze the button - fall back to a font-skipping render.
+    let blob = await withTimeout(toBlob(node, options), 4500).catch(() => null);
+    if (!blob) blob = await withTimeout(toBlob(node, { backgroundColor: '#ffffff', pixelRatio: 2, skipFonts: true }), 4500).catch(() => null);
+    if (!blob) throw new Error('Could not create the receipt image. Try Print receipt instead.');
+    return blob;
+  };
+  const getReceiptBlob = () => {
+    if (blobRef.current) return Promise.resolve(blobRef.current);
+    if (!pendingRef.current) {
+      pendingRef.current = renderReceipt().then(blob => { blobRef.current = blob; return blob; }).finally(() => { pendingRef.current = null; });
+    }
+    return pendingRef.current;
+  };
+  // Prepare the PNG as soon as the dialog opens, so tapping share opens the phone's share sheet straight away.
+  useEffect(() => {
+    if (!customer || slip) return undefined;
+    const timer = window.setTimeout(() => { getReceiptBlob().catch(() => {}); }, 120);
+    return () => window.clearTimeout(timer);
+  }, [sale.id, customer, slip]);
+  const shareReceipt = async () => {
+    if (sharing) return;
+    setSharing(true); setShareNote('');
+    try {
+      const blob = await getReceiptBlob();
+      const file = new File([blob], `DMobile-receipt-DM-${sale.id}.png`, { type: 'image/png' });
+      let canShareFile = false;
+      try { canShareFile = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }); } catch { canShareFile = false; }
+      if (canShareFile) {
+        try {
+          await navigator.share({ files: [file], title: `DMobile receipt #DM-${sale.id}`, text: whatsappText });
+          setShareNote('Receipt image shared.');
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;   // the share sheet was closed without sharing
+        }
+      }
+      // Desktop or a browser without file sharing: put the PNG on the clipboard (paste it into WhatsApp),
+      // keep a downloaded copy, and open the customer's chat without pre-filling a text message.
+      let copied = false;
+      try {
+        if (navigator.clipboard?.write && window.ClipboardItem) {
+          await withTimeout(navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]), 1500);
+          copied = true;
+        }
+      } catch { copied = false; }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = file.name;
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+      window.open(waLink(customer, ''), '_blank', 'noopener,noreferrer');
+      setShareNote(copied ? 'Receipt image copied and downloaded. Paste it (Ctrl+V) into the WhatsApp chat and send.' : 'Receipt image downloaded. Attach the PNG file in the WhatsApp chat and send.');
+    } catch (error) {
+      if (error?.name !== 'AbortError') window.alert(error?.message || 'Could not share the receipt');
+    } finally { setSharing(false); }
+  };
   return <>
     <Backdrop onMouseDown={event => event.target === event.currentTarget && onClose()}>
       <Dialog className="flex max-h-[calc(100dvh-32px)] w-[min(400px,100%)] flex-col gap-3 !rounded-2xl p-[18px] shadow-[0_24px_70px_rgba(0,0,0,.28)]" role="dialog" aria-label={heading}>
@@ -111,9 +182,12 @@ export default function ReceiptDialog({ sale, onClose, heading = 'Receipt', subh
           <div className="flex flex-col items-start gap-0.5">{primary && <CheckCircle weight="fill" className="mb-1 size-[34px] text-[#1f9d55]" />}<b className="text-[16px] font-bold">{heading}</b>{subheading && <small className="text-[11.5px] text-muted">{subheading}</small>}</div>
           {!primary && <button className={iconBtn} onClick={onClose} aria-label="Close"><X /></button>}
         </div>
-        <div className="overflow-auto rounded-xl bg-[#ece9e7] p-4">{body}</div>
+        <div className="overflow-auto rounded-xl bg-[#ece9e7] p-4"><div ref={receiptRef}>{body}</div></div>
         {extra}
-        {sale.customer && !slip && <a href={waLink(sale.customer, whatsappText)} target="_blank" rel="noreferrer" className={cx(btnSecondary, 'h-11 w-full')}><WhatsappLogo size={18} className="text-[#1f9d55]" /> Send receipt on WhatsApp</a>}
+        {customer && !slip && <>
+          <button type="button" onClick={shareReceipt} disabled={sharing} className={cx(btnSecondary, 'h-11 w-full')}><WhatsappLogo size={18} className="text-[#1f9d55]" /> {sharing ? 'Preparing receipt…' : 'Send receipt image on WhatsApp'}</button>
+          {shareNote && <p className="-mt-1 text-center text-[11px] leading-[16px] text-muted" role="status">{shareNote}{!shareNote.startsWith('Receipt image shared') && <> <a href={waLink(customer, '')} target="_blank" rel="noreferrer" className="font-medium text-ink underline underline-offset-2">Open WhatsApp chat</a></>}</p>}
+        </>}
         <div className="grid grid-cols-2 gap-2 [&>button]:h-11">
           <button className={btnSecondary} onClick={() => window.print()}><Printer /> Print receipt</button>
           {primary ? <button className={btnPrimary} onClick={primary.onClick}>{primary.icon}{primary.label}</button> : <button className={btnPrimary} onClick={onClose}>Close</button>}

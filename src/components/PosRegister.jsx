@@ -264,7 +264,7 @@ export default function PosRegister({ products, cart, setCart, held, setHeld, ca
             return <button key={product.id} disabled={out} onClick={() => chooseProduct(product)} aria-label={`${multi ? 'Choose a variant of' : 'Add'} ${product.name}, ${money.format(product.price)}`}
               className={cx('relative flex flex-col items-stretch gap-[3px] rounded-[14px] border-[1.5px] p-2.5 pb-3 text-left transition duration-200 enabled:hover:-translate-y-0.5 enabled:hover:border-ink enabled:hover:shadow-[0_8px_22px_rgba(31,27,24,.1)] enabled:active:scale-[.975] max-[520px]:p-2 max-[520px]:pb-2.5',
                 qty ? 'border-gold bg-[#fffbf0]' : 'border-line bg-white', out && 'cursor-not-allowed opacity-55')}>
-              <span className="relative mb-2 block max-[520px]:mb-1">
+              <span className="relative mb-2 block max-[520px]:mb-0.5">
                 <Thumb size="fill" src={product.imageUrl} name={product.name} accessory={isAccessory(product)} className="max-[520px]:!aspect-[16/11] max-[520px]:[&_img]:!object-cover max-[520px]:[&_img]:!p-0" />
                 <em className={cx('absolute left-2 top-2 whitespace-nowrap rounded-full px-2 py-[5px] text-[10px] font-bold not-italic leading-none', stockTone[out ? 'out' : low ? 'low' : 'ok'])}>{out ? 'Out of stock' : `${product.stock} left`}</em>
                 {qty > 0 && <span className="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-ink px-[7px] text-[11px] font-bold text-white shadow-[0_2px_6px_rgba(0,0,0,.25)]">{qty}</span>}
